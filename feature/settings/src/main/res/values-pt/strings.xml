@@ -507,6 +507,9 @@
     <string name="settings_rdp_desktop_size_hint">Defina isto para a resolução que a máquina remota realmente usa. O padrão do VirtualBox é 2560 × 1600.</string>
     <string name="settings_rdp_desktop_size_width">Largura</string>
     <string name="settings_rdp_desktop_size_height">Altura</string>
+    <string name="settings_rdp_desktop_auto_title">Match device screen</string>
+    <string name="settings_rdp_desktop_auto_subtitle">Request the device resolution and density scale, and follow the visible canvas on rotation — like Windows App.</string>
+    <string name="settings_rdp_desktop_auto_on">Auto — matches this device</string>
     <string name="settings_native_crash_title">Falhas do app</string>
     <string name="settings_native_crash_subtitle">O Haven fechou inesperadamente. O relatório abaixo indica onde — anexe-o a um relatório de bug.</string>
     <string name="settings_native_crash_subtitle_no_trace">O Haven fechou inesperadamente. O Android não guardou um relatório detalhado destes, então só se sabem o horário e o sinal — anexe-os mesmo assim a um relatório de bug, pois o sinal ajuda a restringir a causa.</string>

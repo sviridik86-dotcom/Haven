@@ -507,6 +507,9 @@
     <string name="settings_rdp_desktop_size_hint">इसे उस रिज़ॉल्यूशन पर सेट करें जो रिमोट मशीन वास्तव में उपयोग करती है। VirtualBox में डिफ़ॉल्ट 2560 × 1600 है।</string>
     <string name="settings_rdp_desktop_size_width">चौड़ाई</string>
     <string name="settings_rdp_desktop_size_height">ऊँचाई</string>
+    <string name="settings_rdp_desktop_auto_title">Match device screen</string>
+    <string name="settings_rdp_desktop_auto_subtitle">Request the device resolution and density scale, and follow the visible canvas on rotation — like Windows App.</string>
+    <string name="settings_rdp_desktop_auto_on">Auto — matches this device</string>
     <string name="settings_native_crash_title">ऐप क्रैश</string>
     <string name="settings_native_crash_subtitle">Haven अप्रत्याशित रूप से बंद हो गया। नीचे दी गई रिपोर्ट बताती है कहाँ — कृपया इसे बग रिपोर्ट के साथ संलग्न करें।</string>
     <string name="settings_native_crash_subtitle_no_trace">Haven अप्रत्याशित रूप से बंद हो गया। Android ने इनके लिए विस्तृत रिपोर्ट नहीं रखी, इसलिए केवल समय और सिग्नल ज्ञात हैं — फिर भी इन्हें बग रिपोर्ट में जोड़ें, सिग्नल कारण को सीमित कर देता है।</string>

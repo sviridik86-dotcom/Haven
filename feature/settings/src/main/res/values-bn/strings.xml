@@ -507,6 +507,9 @@
     <string name="settings_rdp_desktop_size_hint">রিমোট মেশিন আসলে যে রেজোলিউশন ব্যবহার করে সেটি দিন। VirtualBox-এর ডিফল্ট 2560 × 1600।</string>
     <string name="settings_rdp_desktop_size_width">প্রস্থ</string>
     <string name="settings_rdp_desktop_size_height">উচ্চতা</string>
+    <string name="settings_rdp_desktop_auto_title">Match device screen</string>
+    <string name="settings_rdp_desktop_auto_subtitle">Request the device resolution and density scale, and follow the visible canvas on rotation — like Windows App.</string>
+    <string name="settings_rdp_desktop_auto_on">Auto — matches this device</string>
     <string name="settings_native_crash_title">অ্যাপ ক্র্যাশ</string>
     <string name="settings_native_crash_subtitle">Haven অপ্রত্যাশিতভাবে বন্ধ হয়ে গেছে। নিচের রিপোর্টে কোথায় হয়েছে তা রয়েছে — অনুগ্রহ করে বাগ রিপোর্টে এটি যুক্ত করুন।</string>
     <string name="settings_native_crash_subtitle_no_trace">Haven অপ্রত্যাশিতভাবে বন্ধ হয়ে গেছে। এগুলির জন্য Android কোনো বিস্তারিত রিপোর্ট রাখেনি, তাই কেবল সময় ও সিগন্যাল জানা আছে — তবুও বাগ রিপোর্টে সেগুলি যুক্ত করুন, কারণ সিগন্যাল অনুসন্ধান সংকুচিত করে।</string>

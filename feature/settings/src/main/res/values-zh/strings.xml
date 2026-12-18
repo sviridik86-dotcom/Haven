@@ -506,6 +506,9 @@
     <string name="settings_rdp_desktop_size_hint">请设为远程计算机实际使用的分辨率。VirtualBox 默认为 2560 × 1600。</string>
     <string name="settings_rdp_desktop_size_width">宽度</string>
     <string name="settings_rdp_desktop_size_height">高度</string>
+    <string name="settings_rdp_desktop_auto_title">Match device screen</string>
+    <string name="settings_rdp_desktop_auto_subtitle">Request the device resolution and density scale, and follow the visible canvas on rotation — like Windows App.</string>
+    <string name="settings_rdp_desktop_auto_on">Auto — matches this device</string>
     <string name="settings_native_crash_title">应用崩溃</string>
     <string name="settings_native_crash_subtitle">Haven 意外关闭。下面的报告指出了发生位置——请将其附到错误报告中。</string>
     <string name="settings_native_crash_subtitle_no_trace">Haven 意外关闭。Android 未对此类崩溃保留详细报告，因此只知道时间和信号——请仍将它们附到错误报告中，信号有助于缩小排查范围。</string>

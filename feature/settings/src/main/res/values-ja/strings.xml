@@ -507,6 +507,9 @@
     <string name="settings_rdp_desktop_size_hint">リモート マシンが実際に使用している解像度を設定します。VirtualBox の既定は 2560 × 1600 です。</string>
     <string name="settings_rdp_desktop_size_width">幅</string>
     <string name="settings_rdp_desktop_size_height">高さ</string>
+    <string name="settings_rdp_desktop_auto_title">Match device screen</string>
+    <string name="settings_rdp_desktop_auto_subtitle">Request the device resolution and density scale, and follow the visible canvas on rotation — like Windows App.</string>
+    <string name="settings_rdp_desktop_auto_on">Auto — matches this device</string>
     <string name="settings_native_crash_title">アプリのクラッシュ</string>
     <string name="settings_native_crash_subtitle">Haven が予期せず終了しました。下のレポートに発生箇所が記録されています。バグ報告に添付してください。</string>
     <string name="settings_native_crash_subtitle_no_trace">Haven が予期せず終了しました。これらについて Android は詳細なレポートを残しておらず、時刻とシグナルのみが分かります。シグナルだけでも原因を絞り込めるため、バグ報告に添付してください。</string>

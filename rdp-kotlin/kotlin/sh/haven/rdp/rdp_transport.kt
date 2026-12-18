@@ -1345,6 +1345,8 @@ internal object UniffiLib {
     ): Byte
     external fun uniffi_rdp_transport_fn_method_rdpclient_push_microphone_pcm(`ptr`: Long,`pcmS16le`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Byte
+    external fun uniffi_rdp_transport_fn_method_rdpclient_request_desktop_resize(`ptr`: Long,`width`: Short,`height`: Short,`scaleFactor`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): Unit
     external fun uniffi_rdp_transport_fn_method_rdpclient_send_clipboard_text(`ptr`: Long,`text`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
     external fun uniffi_rdp_transport_fn_method_rdpclient_send_key(`ptr`: Long,`scancode`: Short,`pressed`: Byte,uniffi_out_err: Pointer, 
@@ -5565,6 +5567,13 @@ public interface RdpClientInterface {
     
     fun `pushMicrophonePcm`(`pcmS16le`: kotlin.ByteArray): kotlin.Boolean
     
+    /**
+     * Patched: queue a DisplayControl (MS-RDPEDISP) desktop resize. The
+     * session loop sends the monitor layout once the dynamic channel is
+     * ready; the server resizes the session desktop and sends fresh graphics.
+     */
+    fun `requestDesktopResize`(`width`: kotlin.UShort, `height`: kotlin.UShort, `scaleFactor`: kotlin.UInt?)
+    
     fun `sendClipboardText`(`text`: kotlin.String)
     
     fun `sendKey`(`scancode`: kotlin.UShort, `pressed`: kotlin.Boolean)
@@ -5939,6 +5948,19 @@ open class RdpClient: Disposable, AutoCloseable, RdpClientInterface
     )
     }
     
+
+    override fun `requestDesktopResize`(`width`: kotlin.UShort, `height`: kotlin.UShort, `scaleFactor`: kotlin.UInt?)
+        = 
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_rdp_transport_fn_method_rdpclient_request_desktop_resize(
+        it,
+        
+        FfiConverterUShort.lower(`width`),
+        FfiConverterUShort.lower(`height`),
+        FfiConverterOptionalUInt.lower(`scaleFactor`),_status)
+}
+    }
 
     override fun `sendClipboardText`(`text`: kotlin.String)
         = 
@@ -7004,6 +7026,13 @@ data class RdpConfig (
     var `enableMicrophone`: kotlin.Boolean = false 
     , 
     /**
+     * Patched: desktop scale factor in percent (100..500) advertised in the GCC
+     * Client Core Data so Windows renders UI at the device's density
+     * ("match this device", like Windows App). 0 keeps the pre-patch behaviour.
+     */
+    var `desktopScaleFactor`: kotlin.UShort = 0.toUShort()
+    , 
+    /**
      * #920: enable Kerberos authentication inside CredSSP / NLA (SPNEGO).
      * Requires `enable_credssp = true` and a hostname/FQDN target (not a bare
      * IP) so the `TERMSRV/<hostname>` SPN can be built. Off by default.
@@ -7059,6 +7088,7 @@ public object FfiConverterTypeRdpConfig: FfiConverterRustBuffer<RdpConfig> {
             FfiConverterBoolean.read(buf),
             FfiConverterBoolean.read(buf),
             FfiConverterBoolean.read(buf),
+            FfiConverterUShort.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterOptionalString.read(buf),
         )
@@ -7082,6 +7112,7 @@ public object FfiConverterTypeRdpConfig: FfiConverterRustBuffer<RdpConfig> {
             FfiConverterBoolean.allocationSize(value.`enableLocation`) +
             FfiConverterBoolean.allocationSize(value.`enableCamera`) +
             FfiConverterBoolean.allocationSize(value.`enableMicrophone`) +
+            FfiConverterUShort.allocationSize(value.`desktopScaleFactor`) +
             FfiConverterBoolean.allocationSize(value.`useKerberos`) +
             FfiConverterOptionalString.allocationSize(value.`kdcUrl`) +
             FfiConverterOptionalString.allocationSize(value.`serverName`)
@@ -7105,6 +7136,7 @@ public object FfiConverterTypeRdpConfig: FfiConverterRustBuffer<RdpConfig> {
             FfiConverterBoolean.write(value.`enableLocation`, buf)
             FfiConverterBoolean.write(value.`enableCamera`, buf)
             FfiConverterBoolean.write(value.`enableMicrophone`, buf)
+            FfiConverterUShort.write(value.`desktopScaleFactor`, buf)
             FfiConverterBoolean.write(value.`useKerberos`, buf)
             FfiConverterOptionalString.write(value.`kdcUrl`, buf)
             FfiConverterOptionalString.write(value.`serverName`, buf)
@@ -8101,5 +8133,3 @@ public object FfiConverterSequenceTypeRdpTouchPoint: FfiConverterRustBuffer<List
     )
     }
     
-
-

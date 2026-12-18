@@ -507,6 +507,9 @@
     <string name="settings_rdp_desktop_size_hint">Stelle hier die Auflösung ein, die der entfernte Rechner tatsächlich verwendet. VirtualBox verwendet standardmäßig 2560 × 1600.</string>
     <string name="settings_rdp_desktop_size_width">Breite</string>
     <string name="settings_rdp_desktop_size_height">Höhe</string>
+    <string name="settings_rdp_desktop_auto_title">Match device screen</string>
+    <string name="settings_rdp_desktop_auto_subtitle">Request the device resolution and density scale, and follow the visible canvas on rotation — like Windows App.</string>
+    <string name="settings_rdp_desktop_auto_on">Auto — matches this device</string>
     <string name="settings_native_crash_title">App-Abstürze</string>
     <string name="settings_native_crash_subtitle">Haven wurde unerwartet beendet. Der Bericht unten zeigt, wo — bitte hänge ihn an einen Fehlerbericht an.</string>
     <string name="settings_native_crash_subtitle_no_trace">Haven wurde unerwartet beendet. Android hat dafür keinen ausführlichen Bericht gespeichert, bekannt sind nur Zeitpunkt und Signal — hänge sie trotzdem an einen Fehlerbericht an, das Signal grenzt die Ursache ein.</string>

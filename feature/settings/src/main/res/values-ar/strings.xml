@@ -507,6 +507,9 @@
     <string name="settings_rdp_desktop_size_hint">اضبط هذا على الدقة التي يستخدمها الجهاز البعيد فعليًا. القيمة الافتراضية في VirtualBox هي 2560 × 1600.</string>
     <string name="settings_rdp_desktop_size_width">العرض</string>
     <string name="settings_rdp_desktop_size_height">الارتفاع</string>
+    <string name="settings_rdp_desktop_auto_title">Match device screen</string>
+    <string name="settings_rdp_desktop_auto_subtitle">Request the device resolution and density scale, and follow the visible canvas on rotation — like Windows App.</string>
+    <string name="settings_rdp_desktop_auto_on">Auto — matches this device</string>
     <string name="settings_native_crash_title">أعطال التطبيق</string>
     <string name="settings_native_crash_subtitle">أُغلق Haven بشكل غير متوقع. يوضّح التقرير أدناه أين حدث ذلك — يُرجى إرفاقه ببلاغ الخطأ.</string>
     <string name="settings_native_crash_subtitle_no_trace">أُغلق Haven بشكل غير متوقع. لم يحتفظ Android بتقرير مفصّل لهذه الأعطال، لذا لا يُعرف سوى الوقت والإشارة — يُرجى إرفاقهما ببلاغ الخطأ على أي حال، فالإشارة تضيّق نطاق البحث.</string>

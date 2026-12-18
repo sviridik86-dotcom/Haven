@@ -289,6 +289,9 @@
     <string name="settings_rdp_desktop_size_hint">Поставите ово на резолуцију које удаљена машина заиста користи. Подразумевана вредност за VirtualBox је 2560 × 1600.</string>
     <string name="settings_rdp_desktop_size_width">Ширина</string>
     <string name="settings_rdp_desktop_size_height">Висина</string>
+    <string name="settings_rdp_desktop_auto_title">Match device screen</string>
+    <string name="settings_rdp_desktop_auto_subtitle">Request the device resolution and density scale, and follow the visible canvas on rotation — like Windows App.</string>
+    <string name="settings_rdp_desktop_auto_on">Auto — matches this device</string>
     <string name="settings_touchpad_input_title">Унос тачпедом</string>
     <string name="settings_touchpad_input_direct_subtitle">Директни додир — позиција прста је показивач. Укључите за унос у стилу трекпеда.</string>
     <string name="settings_touchpad_input_touchpad_subtitle">Превлачење помера удаљени курсор; тап кликће на позицију курсора. Прозор приказа следи курсор када је зумирано.</string>
