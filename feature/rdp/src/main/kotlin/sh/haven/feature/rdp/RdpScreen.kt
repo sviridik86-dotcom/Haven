@@ -294,6 +294,7 @@ fun RdpSessionContent(
             isActive = isActive,
             sessionKey = sessionKey,
             relativeMouseOnly = relativeOnlyState,
+            onViewportResized = onViewportResized,
         )
     } else {
         DesktopPlaceholder(
@@ -502,6 +503,12 @@ private fun RdpViewer(
     isActive: Boolean = true,
     sessionKey: String? = null,
     relativeMouseOnly: Boolean = false,
+    /**
+     * Patched: auto-fit "match this device". Reports the visible desktop canvas
+     * size in physical pixels and the device density as a Windows scale factor
+     * (percent). Null disables auto-fit reporting.
+     */
+    onViewportResized: ((widthPx: Int, heightPx: Int, scalePercent: Int) -> Unit)? = null,
 ) {
     // SPICE and GLKVM reuse RdpViewer without MS-RDPEI; treat TOUCHSCREEN as
     // DIRECT when no multi-touch channel is attached (#778). When a SPICE
@@ -751,11 +758,11 @@ private fun RdpViewer(
     // canvas clips vertically and the normal pan gestures reach the text field.
     var imeAutoZoomActive by remember { mutableStateOf(false) }
     var imeAutoZoomRestore by remember { mutableStateOf<Triple<Float, Float, Float>?>(null) }
-    LaunchedEffect(imeVisible, viewportState.viewSize, frameState) {
-        val f = frameState
+    LaunchedEffect(imeVisible, viewportState.viewSize, frame) {
+        val f = frame
         val size = viewportState.viewSize
         if (imeVisible) {
-            if (!imeAutoZoomActive && f != null && f.width > 0 && f.height > 0 &&
+            if (!imeAutoZoomActive && f.width > 0 && f.height > 0 &&
                 size.width > 0 && size.height > 0 && viewportState.zoom <= 1.05f
             ) {
                 val contain = minOf(size.width.toFloat() / f.width, size.height.toFloat() / f.height)
