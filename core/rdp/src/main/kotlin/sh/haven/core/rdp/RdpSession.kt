@@ -61,6 +61,12 @@ class RdpSession(
     private val domain: String = "",
     private val width: Int = 1920,
     private val height: Int = 1080,
+    /**
+     * Patched: desktop scale factor in percent (100..500) announced in the GCC
+     * Client Core Data so Windows renders UI at the device density ("match
+     * this device", like Windows App). 0 leaves it unset.
+     */
+    private val desktopScaleFactor: Int = 0,
     private val useNla: Boolean = true,
     private val colorDepth: Int = 16,
     onDisconnected: (() -> Unit)? = null,
@@ -322,6 +328,7 @@ class RdpSession(
                 domain = logon.domain,
                 width = width.toUShort(),
                 height = height.toUShort(),
+                desktopScaleFactor = desktopScaleFactor.coerceIn(0, 500).toUShort(),
                 // Per-profile colour depth (#109). Default 16 is xrdp-
                 // safe; user can switch to 32 for Windows servers to get
                 // RemoteFX-driven smooth updates. Picker lives in the
@@ -731,6 +738,23 @@ class RdpSession(
     fun sendClipboardText(text: String) {
         if (closed) return
         client?.sendClipboardText(text)
+    }
+
+    /**
+     * Patched: ask the server (MS-RDPEDISP DisplayControl) to change the session
+     * desktop size, e.g. to match the device screen or a rotated viewport. The
+     * server replies with a desktop resize; [onFrameUpdate] delivers the new
+     * framebuffer.
+     */
+    fun requestDesktopResize(width: Int, height: Int, scalePercent: Int? = null) {
+        if (closed) return
+        val w = width.coerceIn(200, 8192).let { it - (it and 1) }.coerceAtLeast(200)
+        val h = height.coerceIn(200, 8192)
+        client?.requestDesktopResize(
+            w.toUShort(),
+            h.toUShort(),
+            scalePercent?.coerceIn(100, 500)?.toUInt(),
+        )
     }
 
     fun sendLocation(latitude: Double, longitude: Double, altitudeMeters: Int) {

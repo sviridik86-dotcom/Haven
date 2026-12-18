@@ -507,6 +507,10 @@
     <string name="settings_rdp_desktop_size_hint">Укажите разрешение, которое действительно использует удалённая машина. По умолчанию в VirtualBox — 2560 × 1600.</string>
     <string name="settings_rdp_desktop_size_width">Ширина</string>
     <string name="settings_rdp_desktop_size_height">Высота</string>
+    <!-- Патч: авто-подгонка размера рабочего стола RDP под экран телефона. -->
+    <string name="settings_rdp_desktop_auto_title">Подгонять под экран</string>
+    <string name="settings_rdp_desktop_auto_subtitle">Запрашивать разрешение и масштаб экрана телефона и следовать за видимой областью при повороте — как в Windows App.</string>
+    <string name="settings_rdp_desktop_auto_on">Авто — подстраивается под экран</string>
     <string name="settings_native_crash_title">Сбои приложения</string>
     <string name="settings_native_crash_subtitle">Haven неожиданно закрылся. Отчёт ниже показывает, где именно — приложите его к сообщению об ошибке.</string>
     <string name="settings_native_crash_subtitle_no_trace">Haven неожиданно закрылся. Android не сохранил подробный отчёт для таких случаев, известны только время и сигнал — всё равно приложите их к сообщению об ошибке: сигнал сужает круг причин.</string>

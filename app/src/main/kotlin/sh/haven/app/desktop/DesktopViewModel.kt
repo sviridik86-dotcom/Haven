@@ -150,6 +150,14 @@ class DesktopViewModel @Inject constructor(
         kotlinx.coroutines.SupervisorJob() + Dispatchers.IO,
     )
 
+    /**
+     * Patched: last auto-fit RDP desktop size/scale sent per tab, so repeated
+     * viewport reports (toolbar, focus, re-composition) don't spam the server
+     * with identical DisplayControl layout updates.
+     */
+    private val lastRdpAutoResize =
+        java.util.concurrent.ConcurrentHashMap<String, Triple<Int, Int, Int>>()
+
     // --- Distro / DE management (issue #162 Phase 3c) ---
     //
     // The Connections topbar used to host a dialog with the distro picker,
@@ -3200,8 +3208,24 @@ class DesktopViewModel @Inject constructor(
                 // way to change it, so a server drawing anything else had its
                 // updates discarded (#422 — VirtualBox defaults to 2560x1600
                 // and never announces a resize).
-                val rdpWidth = preferencesRepository.rdpDesktopWidth.first()
-                val rdpHeight = preferencesRepository.rdpDesktopHeight.first()
+                // Patched: "match this device" (Windows App-style auto-fit).
+                // When enabled, start at the device's physical resolution with
+                // its density as the RDP desktop scale factor; the RDP canvas
+                // then refines the size to its exact viewport (and rotation /
+                // fold changes) via requestRdpDesktopResize().
+                val autoDesktop = preferencesRepository.rdpDesktopAuto.first()
+                val displayMetrics = appContext.resources.displayMetrics
+                val autoSize = sh.haven.core.rdp.RdpAutoDesktopSizing.normalizeSize(
+                    displayMetrics.widthPixels,
+                    displayMetrics.heightPixels,
+                )
+                val rdpWidth = if (autoDesktop) autoSize.first else preferencesRepository.rdpDesktopWidth.first()
+                val rdpHeight = if (autoDesktop) autoSize.second else preferencesRepository.rdpDesktopHeight.first()
+                val desktopScalePercent = if (autoDesktop) {
+                    sh.haven.core.rdp.RdpAutoDesktopSizing.scalePercentForDensity(displayMetrics.densityDpi)
+                } else {
+                    0
+                }
                 val storedProfile = profileId?.let { connectionRepository.getById(it) }
                 val effectiveLayout = keyboardLayout ?: storedProfile?.keyboardLayout
                 val layoutKlid = sh.haven.core.rdp.keyboardLayoutKlidForTag(effectiveLayout)
@@ -3252,6 +3276,7 @@ class DesktopViewModel @Inject constructor(
                     port = actualPort,
                     width = rdpWidth,
                     height = rdpHeight,
+                    desktopScaleFactor = desktopScalePercent,
                     username = username,
                     password = password,
                     domain = domain,
@@ -4502,6 +4527,25 @@ class DesktopViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Patched: auto-fit "match this device" for RDP. Called with the visible
+     * desktop canvas size (physical pixels) and the device density scale (`%`).
+     * The session is resized through MS-RDPEDISP DisplayControl; a no-op when
+     * the auto-fit preference is off or the values are unchanged.
+     */
+    fun requestRdpDesktopResize(tabId: String, widthPx: Int, heightPx: Int, scalePercent: Int) {
+        viewModelScope.launch {
+            if (!preferencesRepository.rdpDesktopAuto.first()) return@launch
+            val tab = _tabs.value.firstOrNull { it.id == tabId } as? DesktopTab.Rdp ?: return@launch
+            val (w, h) = sh.haven.core.rdp.RdpAutoDesktopSizing.normalizeSize(widthPx, heightPx)
+            val scale = scalePercent.coerceIn(100, 500)
+            val key = Triple(w, h, scale)
+            if (lastRdpAutoResize[tabId] == key) return@launch
+            lastRdpAutoResize[tabId] = key
+            tab.session.requestDesktopResize(w, h, scale)
+        }
+    }
+
     private fun disconnectTab(tab: DesktopTab) {
         cleanupScope.launch {
             fun clearProfileStateIfNoReplacement(profileId: String?) {
@@ -4526,6 +4570,7 @@ class DesktopViewModel @Inject constructor(
                     clearProfileStateIfNoReplacement(tab.profileId)
                 }
                 is DesktopTab.Rdp -> {
+                    lastRdpAutoResize.remove(tab.id)
                     if (tab.profileId != null) {
                         val verboseLog = tab.session.drainVerboseLog()
                         connectionLogRepository.logEvent(tab.profileId, ConnectionLog.Status.DISCONNECTED, verboseLog = verboseLog)

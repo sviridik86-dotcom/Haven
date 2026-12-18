@@ -34,6 +34,9 @@ class UserPreferencesRepository @Inject constructor(
     private val prootIdleTimeoutMinutesKey = intPreferencesKey("proot_idle_timeout_minutes")
     private val rdpDesktopWidthKey = intPreferencesKey("rdp_desktop_width")
     private val rdpDesktopHeightKey = intPreferencesKey("rdp_desktop_height")
+    // Patched: auto-fit RDP desktop size/scale to the device (Windows App-style
+    // "match this device"). Defaults to on.
+    private val rdpDesktopAutoKey = booleanPreferencesKey("rdp_desktop_auto")
     private val terminalTapToPositionCursorKey = booleanPreferencesKey("terminal_tap_to_position_cursor")
     // #753: raise a system notification when a terminal rings BEL while Haven
     // is backgrounded. Default on — the request's whole point is being told
@@ -1903,6 +1906,20 @@ class UserPreferencesRepository @Inject constructor(
         dataStore.edit { prefs ->
             prefs[rdpDesktopWidthKey] = width.coerceIn(MIN_RDP_DIMENSION, MAX_RDP_DIMENSION)
             prefs[rdpDesktopHeightKey] = height.coerceIn(MIN_RDP_DIMENSION, MAX_RDP_DIMENSION)
+        }
+    }
+
+    /**
+     * Patched: auto-fit "match this device" for RDP — the session resolution and
+     * scale factor follow the device screen (Windows App-style). Defaults to on.
+     */
+    val rdpDesktopAuto: Flow<Boolean> = dataStore.data.map { prefs ->
+        prefs[rdpDesktopAutoKey] ?: true
+    }
+
+    suspend fun setRdpDesktopAuto(enabled: Boolean) {
+        dataStore.edit { prefs ->
+            prefs[rdpDesktopAutoKey] = enabled
         }
     }
 

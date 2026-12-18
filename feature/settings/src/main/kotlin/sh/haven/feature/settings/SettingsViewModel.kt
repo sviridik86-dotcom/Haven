@@ -963,6 +963,14 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { preferencesRepository.setRdpDesktopSize(width, height) }
     }
 
+    /** Patched: auto-fit RDP desktop size/scale to the device ("match this device"). */
+    val rdpDesktopAuto: StateFlow<Boolean> = preferencesRepository.rdpDesktopAuto
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
+
+    fun setRdpDesktopAuto(enabled: Boolean) {
+        viewModelScope.launch { preferencesRepository.setRdpDesktopAuto(enabled) }
+    }
+
     val gpuUseVenus: StateFlow<Boolean> = preferencesRepository.gpuUseVenus
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 

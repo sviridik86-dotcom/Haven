@@ -533,6 +533,9 @@ fun DesktopScreen(
                                 onRetry = { desktopViewModel.retryTab(tab.id) },
                                 isActive = isActive,
                                 sessionKey = tab.id,
+                                onViewportResized = { w, h, scale ->
+                                    desktopViewModel.requestRdpDesktopResize(tab.id, w, h, scale)
+                                },
                             )
                         }
 

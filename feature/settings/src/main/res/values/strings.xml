@@ -355,6 +355,10 @@
     <string name="settings_rdp_desktop_size_hint">Set this to the resolution the remote machine actually uses. VirtualBox defaults to 2560 × 1600.</string>
     <string name="settings_rdp_desktop_size_width">Width</string>
     <string name="settings_rdp_desktop_size_height">Height</string>
+    <!-- Patched: auto-fit RDP desktop size/scale to the device (Windows App match-this-device style). -->
+    <string name="settings_rdp_desktop_auto_title">Match device screen</string>
+    <string name="settings_rdp_desktop_auto_subtitle">Request the device resolution and density scale, and follow the visible canvas on rotation — like Windows App.</string>
+    <string name="settings_rdp_desktop_auto_on">Auto — matches this device</string>
     <string name="settings_touchpad_input_title">Touchpad input</string>
     <string name="settings_touchpad_input_direct_subtitle">Direct touch — finger position is the pointer. Toggle on for trackpad-style input.</string>
     <string name="settings_touchpad_input_touchpad_subtitle">Drag moves the remote cursor; tap clicks at the cursor. The viewport follows the cursor when zoomed.</string>

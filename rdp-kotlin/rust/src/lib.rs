@@ -266,6 +266,11 @@ pub struct RdpConfig {
     /// microphone audio to the remote session. Off by default.
     #[uniffi(default = false)]
     pub enable_microphone: bool,
+    /// Patched: desktop scale factor in percent (100..500) advertised in the
+    /// GCC Client Core Data so Windows renders UI at the device's density
+    /// ("match this device", like Windows App). 0 keeps the pre-patch behaviour.
+    #[uniffi(default = 0)]
+    pub desktop_scale_factor: u16,
     /// #920: enable Kerberos authentication inside CredSSP / NLA (SPNEGO).
     /// Requires `enable_credssp = true` and a hostname/FQDN target (not a bare
     /// IP) so the `TERMSRV/<hostname>` SPN can be built. Off by default.
@@ -719,6 +724,10 @@ pub struct RdpClient {
     location_state: Arc<Mutex<rdpel::SharedLocationState>>,
     camera_state: Arc<rdpecam::SharedCameraState>,
     mic_state: Arc<rdpeai::SharedMicrophoneState>,
+    /// Patched: pending DisplayControl (MS-RDPEDISP) desktop resize request:
+    /// (width, height, optional scale factor). Consumed by the session loop
+    /// once the dynamic channel is ready.
+    display_resize_state: Arc<Mutex<Option<(u16, u16, Option<u32>)>>>,
     session_thread: Mutex<Option<std::thread::JoinHandle<()>>>,
 }
 
@@ -764,6 +773,7 @@ impl RdpClient {
             location_state: Arc::new(Mutex::new(rdpel::SharedLocationState::new())),
             camera_state: Arc::new(rdpecam::SharedCameraState::new()),
             mic_state: Arc::new(rdpeai::SharedMicrophoneState::new()),
+            display_resize_state: Arc::new(Mutex::new(None)),
             session_thread: Mutex::new(None),
         }
     }
@@ -856,6 +866,7 @@ impl RdpClient {
         let location_state = Arc::clone(&self.location_state);
         let camera_state = Arc::clone(&self.camera_state);
         let mic_state = Arc::clone(&self.mic_state);
+        let display_resize_state = Arc::clone(&self.display_resize_state);
         let server_name = host.clone();
         // #117: a followed redirection reconnects from inside the session
         // thread, through the same route (SOCKS or direct) as the original.
@@ -907,6 +918,7 @@ impl RdpClient {
                             &location_state,
                             &camera_state,
                             &mic_state,
+                            &display_resize_state,
                             &server_name,
                             server_addr,
                             redial_socks.as_ref(),
@@ -1281,6 +1293,15 @@ impl RdpClient {
         self.mic_state.push_pcm(pcm_s16le)
     }
 
+    /// Patched: queue a DisplayControl (MS-RDPEDISP) desktop resize. The
+    /// session loop sends the monitor layout once the dynamic channel is
+    /// ready; the server resizes the session desktop and sends fresh graphics.
+    pub fn request_desktop_resize(&self, width: u16, height: u16, scale_factor: Option<u32>) {
+        if let Ok(mut st) = self.display_resize_state.lock() {
+            *st = Some((width, height, scale_factor));
+        }
+    }
+
     /// #425: register the AVC420 (H.264) decoder used for EGFX tiles from
     /// H.264-only servers (KRDP). Must be set before `connect` when
     /// `RdpConfig.avc_enabled` is true, else negotiated AVC tiles are dropped.
@@ -1425,7 +1446,7 @@ fn build_config(config: &RdpConfig) -> ironrdp_connector::Config {
             height: config.height,
         },
         monitor_layout: None,
-        desktop_scale_factor: 0,
+        desktop_scale_factor: config.desktop_scale_factor as u32,
         desktop_physical_size: None,
         desktop_orientation: None,
         device_scale_factor: None,
@@ -1518,7 +1539,7 @@ fn build_config(config: &RdpConfig) -> ironrdp_connector::Config {
         request_data: None,
         autologon: true,
         enable_audio_playback: !matches!(config.audio_mode, RdpAudioMode::Disabled),
-        enable_audio_capture: false,
+        enable_audio_capture: config.enable_microphone,
         performance_flags: ironrdp_pdu::rdp::client_info::PerformanceFlags::default(),
         license_cache: None,
         timezone_info: Default::default(),
@@ -2114,6 +2135,7 @@ fn run_rdp_session(
     location_state: &Arc<Mutex<rdpel::SharedLocationState>>,
     camera_state: &Arc<rdpecam::SharedCameraState>,
     mic_state: &Arc<rdpeai::SharedMicrophoneState>,
+    display_resize_state: &Arc<Mutex<Option<(u16, u16, Option<u32>)>>>,
     server_name: &str,
     server_addr: SocketAddr,
     socks_proxy: Option<&SocksProxyConfig>,
@@ -2181,11 +2203,16 @@ fn run_rdp_session(
     // EGFX-capable xrdp). Reply to the server caps with a one-monitor
     // layout matching the session size, as MS-RDPEDISP expects.
     let (dc_width, dc_height) = (config.width as u32 & !1, config.height as u32);
+    let dc_scale = if config.desktop_scale_factor >= 100 && config.desktop_scale_factor <= 500 {
+        Some(config.desktop_scale_factor as u32)
+    } else {
+        None
+    };
     let display_control =
         ironrdp_displaycontrol::client::DisplayControlClient::new(move |_caps| {
             let layout =
                 ironrdp_displaycontrol::pdu::DisplayControlMonitorLayout::new_single_primary_monitor(
-                    dc_width, dc_height, None, None,
+                    dc_width, dc_height, dc_scale, None,
                 )
                 .map_err(|e| ironrdp_pdu::encode_err!(e))?;
             let pdu: ironrdp_displaycontrol::pdu::DisplayControlPdu = layout.into();
@@ -2763,6 +2790,66 @@ fn run_rdp_session(
                 }
                 Err(e) => {
                     error!("{e}");
+                }
+            }
+        }
+
+        // Patched: apply a queued DisplayControl (MS-RDPEDISP) desktop resize.
+        // The channel may not be open yet on the first loop iterations, so keep
+        // the request until the server sent its capabilities.
+        let pending_display_resize = display_resize_state
+            .lock()
+            .ok()
+            .and_then(|mut st| st.take());
+        if let Some((w, h, scale)) = pending_display_resize {
+            let dc_ready = active_stage
+                .get_dvc::<ironrdp_displaycontrol::client::DisplayControlClient>()
+                .map(|dvc| dvc.processor().ready())
+                .unwrap_or(false);
+            if !dc_ready {
+                if let Ok(mut st) = display_resize_state.lock() {
+                    *st = Some((w, h, scale));
+                }
+            } else {
+                let encoded = active_stage
+                    .get_dvc::<ironrdp_displaycontrol::client::DisplayControlClient>()
+                    .map(|dvc| {
+                        dvc.processor()
+                            .encode_single_primary_monitor(
+                                dvc.channel_id(),
+                                w as u32 & !1,
+                                h as u32,
+                                scale,
+                                None,
+                            )
+                            .map_err(|e| format!("DisplayControl encode error: {e}"))
+                    })
+                    .transpose()
+                    .and_then(|opt| {
+                        opt.map(|msgs| {
+                            active_stage
+                                .encode_dvc_messages(msgs)
+                                .map_err(|e| format!("{e}"))
+                        })
+                        .transpose()
+                    });
+                match encoded {
+                    Ok(Some(bytes)) => {
+                        if let Err(e) = tls_framed.write_all(&bytes) {
+                            error!("Write DisplayControl resize error: {:?}", e);
+                        } else {
+                            info!(
+                                "Requested RDP desktop resize to {}x{} (scale {:?})",
+                                w & !1,
+                                h,
+                                scale
+                            );
+                        }
+                    }
+                    Ok(None) => {}
+                    Err(e) => {
+                        debug!("Dropping display resize request: {e}");
+                    }
                 }
             }
         }
@@ -4564,6 +4651,7 @@ mod codec_advertisement_tests {
             enable_location: false,
             enable_camera: false,
             enable_microphone: false,
+            desktop_scale_factor: 0,
             use_kerberos: false,
             kdc_url: None,
             server_name: None,
@@ -4630,6 +4718,7 @@ mod region_tests {
             enable_location: false,
             enable_camera: false,
             enable_microphone: false,
+            desktop_scale_factor: 0,
             use_kerberos: false,
             kdc_url: None,
             server_name: None,
@@ -4699,6 +4788,7 @@ mod region_tests {
             enable_location: false,
             enable_camera: false,
             enable_microphone: false,
+            desktop_scale_factor: 0,
             use_kerberos: false,
             kdc_url: None,
             server_name: None,

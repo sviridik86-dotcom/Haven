@@ -187,6 +187,13 @@ fun RdpSessionContent(
      */
     onCycleOrientation: () -> Unit = {},
     onRetry: (() -> Unit)? = null,
+    /**
+     * Patched: auto-fit "match this device". Reports the visible desktop canvas
+     * size in physical pixels and the device density as a Windows scale factor
+     * (percent) whenever the canvas changes while the IME is hidden. Null
+     * disables auto-fit reporting.
+     */
+    onViewportResized: ((widthPx: Int, heightPx: Int, scalePercent: Int) -> Unit)? = null,
     /** Fullscreen menu-chip anchor; hold-drag to move, persisted by the host (#528). */
     chipAnchor: sh.haven.core.data.preferences.RdpChipAnchor =
         sh.haven.core.data.preferences.RdpChipAnchor.DEFAULT,
@@ -712,6 +719,68 @@ private fun RdpViewer(
         if (isActive && !keyboardVisible && !toolbarPopupOpen && imeVisible && (canvasFocused || fieldFocused)) {
             keyboardController?.hide()
             hardwareKeyFocus.requestFocus()
+        }
+    }
+
+    // Patched: auto-fit "match this device" — report the canvas size to the
+    // session so its desktop resolution follows the visible viewport (rotation,
+    // fold/unfold), skipping while the IME is up.
+    val rdpConfiguration = LocalConfiguration.current
+    LaunchedEffect(
+        viewportState.viewSize,
+        imeVisible,
+        rdpConfiguration.densityDpi,
+        isActive,
+        onViewportResized != null,
+    ) {
+        val cb = onViewportResized ?: return@LaunchedEffect
+        if (!isActive || imeVisible) return@LaunchedEffect
+        val size = viewportState.viewSize
+        if (size.width > 0 && size.height > 0) {
+            cb(
+                size.width,
+                size.height,
+                sh.haven.core.rdp.RdpAutoDesktopSizing.scalePercentForDensity(rdpConfiguration.densityDpi),
+            )
+        }
+    }
+
+    // Patched: while the soft keyboard is up, keep the desktop from shrinking to
+    // a postage stamp. If opening the IME turned the contain-fit from
+    // width-limited into height-limited, zoom to fill the width instead; the
+    // canvas clips vertically and the normal pan gestures reach the text field.
+    var imeAutoZoomActive by remember { mutableStateOf(false) }
+    var imeAutoZoomRestore by remember { mutableStateOf<Triple<Float, Float, Float>?>(null) }
+    LaunchedEffect(imeVisible, viewportState.viewSize, frameState) {
+        val f = frameState
+        val size = viewportState.viewSize
+        if (imeVisible) {
+            if (!imeAutoZoomActive && f != null && f.width > 0 && f.height > 0 &&
+                size.width > 0 && size.height > 0 && viewportState.zoom <= 1.05f
+            ) {
+                val contain = minOf(size.width.toFloat() / f.width, size.height.toFloat() / f.height)
+                val fillWidth = size.width.toFloat() / f.width
+                val factor = if (contain > 0f) fillWidth / contain else 1f
+                if (factor > 1.05f) {
+                    imeAutoZoomRestore = Triple(viewportState.zoom, viewportState.panX, viewportState.panY)
+                    viewportState.applyTransform(
+                        sh.haven.core.ui.RemoteViewportTransform(
+                            zoom = factor.coerceAtMost(sh.haven.core.ui.DEFAULT_REMOTE_DESKTOP_MAX_ZOOM),
+                            panX = 0f,
+                            panY = 0f,
+                        ),
+                    )
+                    imeAutoZoomActive = true
+                }
+            }
+        } else if (imeAutoZoomActive) {
+            imeAutoZoomRestore?.let { (z, px, py) ->
+                viewportState.applyTransform(
+                    sh.haven.core.ui.RemoteViewportTransform(zoom = z, panX = px, panY = py),
+                )
+            }
+            imeAutoZoomRestore = null
+            imeAutoZoomActive = false
         }
     }
     val currentImeVisible by rememberUpdatedState(imeVisible)

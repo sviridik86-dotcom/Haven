@@ -1049,13 +1049,18 @@ fun SettingsScreen(
         CollapsibleSettingsSection(stringResource(R.string.settings_section_desktop), settingsExpanded[4], { settingsExpanded[4] = !settingsExpanded[4] }) {
         val rdpW by viewModel.rdpDesktopWidth.collectAsState()
         val rdpH by viewModel.rdpDesktopHeight.collectAsState()
+        val rdpAuto by viewModel.rdpDesktopAuto.collectAsState()
         var showRdpSizeDialog by remember { mutableStateOf(false) }
         // RDP-only: the size a remote desktop session negotiates.
         if (nativeFeatures.rdp) {
             SettingsItem(
                 icon = Icons.Filled.DesktopWindows,
                 title = stringResource(R.string.settings_rdp_desktop_size_title),
-                subtitle = stringResource(R.string.settings_rdp_desktop_size_subtitle, rdpW, rdpH),
+                subtitle = if (rdpAuto) {
+                    stringResource(R.string.settings_rdp_desktop_auto_on)
+                } else {
+                    stringResource(R.string.settings_rdp_desktop_size_subtitle, rdpW, rdpH)
+                },
                 onClick = { showRdpSizeDialog = true },
             )
         }
@@ -1063,8 +1068,10 @@ fun SettingsScreen(
             RdpDesktopSizeDialog(
                 width = rdpW,
                 height = rdpH,
+                auto = rdpAuto,
                 onDismiss = { showRdpSizeDialog = false },
-                onApply = { w, h ->
+                onApply = { autoFit, w, h ->
+                    viewModel.setRdpDesktopAuto(autoFit)
                     viewModel.setRdpDesktopSize(w, h)
                     showRdpSizeDialog = false
                 },
@@ -5357,11 +5364,13 @@ private fun ImeFlagToggle(
 private fun RdpDesktopSizeDialog(
     width: Int,
     height: Int,
+    auto: Boolean = false,
     onDismiss: () -> Unit,
-    onApply: (Int, Int) -> Unit,
+    onApply: (Boolean, Int, Int) -> Unit,
 ) {
     var w by remember { mutableStateOf(width.toString()) }
     var h by remember { mutableStateOf(height.toString()) }
+    var autoFit by remember { mutableStateOf(auto) }
     val wv = w.toIntOrNull()
     val hv = h.toIntOrNull()
     val valid = wv != null && hv != null &&
@@ -5373,6 +5382,24 @@ private fun RdpDesktopSizeDialog(
         title = { Text(stringResource(R.string.settings_rdp_desktop_size_title)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            stringResource(R.string.settings_rdp_desktop_auto_title),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        Text(
+                            stringResource(R.string.settings_rdp_desktop_auto_subtitle),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Switch(
+                        checked = autoFit,
+                        onCheckedChange = { autoFit = it },
+                    )
+                }
+                Spacer(Modifier.height(12.dp))
                 Text(
                     stringResource(R.string.settings_rdp_desktop_size_hint),
                     style = MaterialTheme.typography.bodySmall,
@@ -5386,6 +5413,7 @@ private fun RdpDesktopSizeDialog(
                         label = { Text(stringResource(R.string.settings_rdp_desktop_size_width)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
+                        enabled = !autoFit,
                         modifier = Modifier.weight(1f),
                     )
                     Spacer(Modifier.width(12.dp))
@@ -5395,6 +5423,7 @@ private fun RdpDesktopSizeDialog(
                         label = { Text(stringResource(R.string.settings_rdp_desktop_size_height)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
+                        enabled = !autoFit,
                         modifier = Modifier.weight(1f),
                     )
                 }
@@ -5412,8 +5441,8 @@ private fun RdpDesktopSizeDialog(
         },
         confirmButton = {
             TextButton(
-                onClick = { if (valid) onApply(wv!!, hv!!) },
-                enabled = valid,
+                onClick = { if (autoFit || valid) onApply(autoFit, wv ?: width, hv ?: height) },
+                enabled = autoFit || valid,
             ) { Text(stringResource(R.string.common_apply)) }
         },
         dismissButton = {
