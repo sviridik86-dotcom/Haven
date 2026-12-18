@@ -2794,62 +2794,35 @@ fn run_rdp_session(
             }
         }
 
-        // Patched: apply a queued DisplayControl (MS-RDPEDISP) desktop resize.
-        // The channel may not be open yet on the first loop iterations, so keep
-        // the request until the server sent its capabilities.
+        // Patched: apply a queued DisplayControl (MS-RDPEDISP) desktop resize
+        // through ActiveStage's own encoder. It returns None until the dynamic
+        // channel has received the server capabilities, so keep the request
+        // queued until then.
         let pending_display_resize = display_resize_state
             .lock()
             .ok()
             .and_then(|mut st| st.take());
         if let Some((w, h, scale)) = pending_display_resize {
-            let dc_ready = active_stage
-                .get_dvc::<ironrdp_displaycontrol::client::DisplayControlClient>()
-                .map(|dvc| dvc.processor().ready())
-                .unwrap_or(false);
-            if !dc_ready {
-                if let Ok(mut st) = display_resize_state.lock() {
-                    *st = Some((w, h, scale));
+            match active_stage.encode_resize(w as u32 & !1, h as u32, scale, None) {
+                None => {
+                    if let Ok(mut st) = display_resize_state.lock() {
+                        *st = Some((w, h, scale));
+                    }
                 }
-            } else {
-                let encoded = active_stage
-                    .get_dvc::<ironrdp_displaycontrol::client::DisplayControlClient>()
-                    .map(|dvc| {
-                        dvc.processor()
-                            .encode_single_primary_monitor(
-                                dvc.channel_id(),
-                                w as u32 & !1,
-                                h as u32,
-                                scale,
-                                None,
-                            )
-                            .map_err(|e| format!("DisplayControl encode error: {e}"))
-                    })
-                    .transpose()
-                    .and_then(|opt| {
-                        opt.map(|msgs| {
-                            active_stage
-                                .encode_dvc_messages(msgs)
-                                .map_err(|e| format!("{e}"))
-                        })
-                        .transpose()
-                    });
-                match encoded {
-                    Ok(Some(bytes)) => {
-                        if let Err(e) = tls_framed.write_all(&bytes) {
-                            error!("Write DisplayControl resize error: {:?}", e);
-                        } else {
-                            info!(
-                                "Requested RDP desktop resize to {}x{} (scale {:?})",
-                                w & !1,
-                                h,
-                                scale
-                            );
-                        }
+                Some(Ok(bytes)) => {
+                    if let Err(e) = tls_framed.write_all(&bytes) {
+                        error!("Write DisplayControl resize error: {:?}", e);
+                    } else {
+                        info!(
+                            "Requested RDP desktop resize to {}x{} (scale {:?})",
+                            w & !1,
+                            h,
+                            scale
+                        );
                     }
-                    Ok(None) => {}
-                    Err(e) => {
-                        debug!("Dropping display resize request: {e}");
-                    }
+                }
+                Some(Err(e)) => {
+                    debug!("DisplayControl resize encode error: {e:?}");
                 }
             }
         }

@@ -3320,6 +3320,7 @@ class DesktopViewModel @Inject constructor(
                                 context = appContext,
                                 sessionId = s.sessionId,
                                 pushPcm = { bytes -> s.pushMicrophonePcm(bytes) },
+                                log = { level, msg -> s.logVerbose(level, msg) },
                             )
                         }
                     } else {

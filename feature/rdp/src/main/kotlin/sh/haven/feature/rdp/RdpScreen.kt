@@ -752,42 +752,58 @@ private fun RdpViewer(
         }
     }
 
-    // Patched: while the soft keyboard is up, keep the desktop from shrinking to
-    // a postage stamp. If opening the IME turned the contain-fit from
-    // width-limited into height-limited, zoom to fill the width instead; the
-    // canvas clips vertically and the normal pan gestures reach the text field.
-    var imeAutoZoomActive by remember { mutableStateOf(false) }
-    var imeAutoZoomRestore by remember { mutableStateOf<Triple<Float, Float, Float>?>(null) }
+    // Patched: never leave black side bars when the remote framebuffer aspect is
+    // taller than the visible canvas (the normal case when the desktop is
+    // full-screen portrait while the toolbar/keyboard reduce the canvas, or
+    // until the session follows the view size). If the contain-fit would leave
+    // horizontal bars, zoom to fill the width; the canvas clips vertically and
+    // the existing pan gestures reach the rest. Works with or without the IME
+    // open, and restores the user's own transform once the aspects match.
+    var autoFillZoomActive by remember { mutableStateOf(false) }
+    var autoFillZoomLast by remember { mutableStateOf(1f) }
+    var autoFillZoomRestore by remember { mutableStateOf<Triple<Float, Float, Float>?>(null) }
     LaunchedEffect(imeVisible, viewportState.viewSize, frame) {
         val f = frame
         val size = viewportState.viewSize
-        if (imeVisible) {
-            if (!imeAutoZoomActive && f.width > 0 && f.height > 0 &&
-                size.width > 0 && size.height > 0 && viewportState.zoom <= 1.05f
-            ) {
-                val contain = minOf(size.width.toFloat() / f.width, size.height.toFloat() / f.height)
-                val fillWidth = size.width.toFloat() / f.width
-                val factor = if (contain > 0f) fillWidth / contain else 1f
-                if (factor > 1.05f) {
-                    imeAutoZoomRestore = Triple(viewportState.zoom, viewportState.panX, viewportState.panY)
-                    viewportState.applyTransform(
-                        sh.haven.core.ui.RemoteViewportTransform(
-                            zoom = factor.coerceAtMost(sh.haven.core.ui.DEFAULT_REMOTE_DESKTOP_MAX_ZOOM),
-                            panX = 0f,
-                            panY = 0f,
-                        ),
-                    )
-                    imeAutoZoomActive = true
-                }
-            }
-        } else if (imeAutoZoomActive) {
-            imeAutoZoomRestore?.let { (z, px, py) ->
+        if (f.width <= 0 || f.height <= 0 || size.width <= 0 || size.height <= 0) {
+            return@LaunchedEffect
+        }
+        val contain = minOf(size.width.toFloat() / f.width, size.height.toFloat() / f.height)
+        val fillWidth = size.width.toFloat() / f.width
+        val factor = if (contain > 0f) fillWidth / contain else 1f
+        val threshold = if (imeVisible) 1.05f else 1.08f
+        val desired = if (factor > threshold) {
+            factor.coerceAtMost(sh.haven.core.ui.DEFAULT_REMOTE_DESKTOP_MAX_ZOOM)
+        } else {
+            1f
+        }
+        if (!autoFillZoomActive) {
+            if (desired > 1.01f && viewportState.zoom <= 1.05f) {
+                autoFillZoomRestore = Triple(viewportState.zoom, viewportState.panX, viewportState.panY)
+                autoFillZoomLast = desired
+                autoFillZoomActive = true
                 viewportState.applyTransform(
-                    sh.haven.core.ui.RemoteViewportTransform(zoom = z, panX = px, panY = py),
+                    sh.haven.core.ui.RemoteViewportTransform(zoom = desired, panX = 0f, panY = 0f),
                 )
             }
-            imeAutoZoomRestore = null
-            imeAutoZoomActive = false
+        } else {
+            val untouched = kotlin.math.abs(viewportState.zoom - autoFillZoomLast) < 0.02f
+            if (desired <= 1.01f) {
+                if (untouched) {
+                    autoFillZoomRestore?.let { (z, px, py) ->
+                        viewportState.applyTransform(
+                            sh.haven.core.ui.RemoteViewportTransform(zoom = z, panX = px, panY = py),
+                        )
+                    }
+                }
+                autoFillZoomRestore = null
+                autoFillZoomActive = false
+            } else if (untouched && kotlin.math.abs(desired - autoFillZoomLast) > 0.02f) {
+                autoFillZoomLast = desired
+                viewportState.applyTransform(
+                    sh.haven.core.ui.RemoteViewportTransform(zoom = desired, panX = 0f, panY = 0f),
+                )
+            }
         }
     }
     val currentImeVisible by rememberUpdatedState(imeVisible)

@@ -750,11 +750,22 @@ class RdpSession(
         if (closed) return
         val w = width.coerceIn(200, 8192).let { it - (it and 1) }.coerceAtLeast(200)
         val h = height.coerceIn(200, 8192)
-        client?.requestDesktopResize(
+        val c = client
+        if (c == null) {
+            log("D", "RDP desktop resize skipped (client not started): ${w}x${h}")
+            return
+        }
+        log("D", "RDP desktop resize request: ${w}x${h} scale=${scalePercent ?: 0}")
+        c.requestDesktopResize(
             w.toUShort(),
             h.toUShort(),
             scalePercent?.coerceIn(100, 500)?.toUInt(),
         )
+    }
+
+    /** Patched: lets child backends (microphone, camera) write into this session's verbose log. */
+    fun logVerbose(level: String, msg: String) {
+        log(level, msg)
     }
 
     fun sendLocation(latitude: Double, longitude: Double, altitudeMeters: Int) {

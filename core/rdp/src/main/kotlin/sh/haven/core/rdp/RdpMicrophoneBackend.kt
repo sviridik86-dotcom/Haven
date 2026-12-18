@@ -41,6 +41,7 @@ class RdpMicrophoneBackend internal constructor(
 
     override fun onMicOpen(sampleRate: UInt, channels: UShort, framesPerPacket: UInt): Boolean {
         if (closed.get()) return false
+        log("D", "RDPEAI onMicOpen: ${sampleRate}Hz ${channels}ch ${framesPerPacket}fpp permission=${source.hasMicPermission()}")
         if (!source.hasMicPermission()) {
             log("D", "RDP microphone capture waiting for RECORD_AUDIO permission")
             return false
@@ -215,8 +216,8 @@ private class AndroidAudioRecordSourceAdapter(
         bufferSize: Int,
     ): AudioRecord? {
         for (audioSource in intArrayOf(
-            MediaRecorder.AudioSource.VOICE_COMMUNICATION,
             MediaRecorder.AudioSource.MIC,
+            MediaRecorder.AudioSource.VOICE_COMMUNICATION,
         )) {
             val candidate = runCatching {
                 AudioRecord(
@@ -228,6 +229,7 @@ private class AndroidAudioRecordSourceAdapter(
                 )
             }.getOrNull() ?: continue
             if (candidate.state == AudioRecord.STATE_INITIALIZED) {
+                log("D", "AudioRecord initialized (source=$audioSource, ${sampleRate}Hz, buffer=$bufferSize)")
                 return candidate
             }
             runCatching { candidate.release() }
