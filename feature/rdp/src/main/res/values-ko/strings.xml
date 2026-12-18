@@ -20,6 +20,14 @@
     <string name="rdp_orientation_landscape_desc">가로 고정 (세로로 전환하려면 탭)</string>
     <string name="rdp_orientation_portrait_desc">세로 고정 (자동으로 전환하려면 탭)</string>
     <string name="rdp_orientation_auto_desc">자동 회전 (가로로 전환하려면 탭)</string>
+    <string name="rdp_mic_button">마이크</string>
+    <string name="rdp_mic_pick_hint">원격 화면의 마이크 버튼을 누르세요</string>
+    <string name="rdp_mic_confirm_title">마이크 버튼 위치를 저장할까요?</string>
+    <string name="rdp_mic_coordinates">원격 좌표: %1$d, %2$d (프레임 %3$d × %4$d)</string>
+    <string name="rdp_mic_save">저장</string>
+    <string name="rdp_mic_cancel">취소</string>
+    <string name="rdp_mic_reconfigure">위치 다시 선택</string>
+    <string name="rdp_mic_reset">위치 초기화</string>
 
     <!-- i18n sweep #210 (follow-up batch) -->
     <string name="rdp_hint_legacy_rdp_title">서버가 암호화되지 않은 구형 RDP를 사용 중입니다</string>

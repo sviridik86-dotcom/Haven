@@ -401,6 +401,8 @@ fun DesktopScreen(
                         }
 
                         is DesktopTab.Rdp -> {
+                            val micPointFlow = remember(tab.profileId) { desktopViewModel.rdpMicPoint(tab.profileId) }
+                            val micPoint by micPointFlow.collectAsState(initial = null)
                             val clipboardManager = androidx.compose.ui.platform.LocalClipboardManager.current
                             val remoteClip by tab.remoteClipboard.collectAsState()
                             LaunchedEffect(remoteClip) {
@@ -492,6 +494,9 @@ fun DesktopScreen(
                                 onOpenToolbarSettings = onOpenToolbarSettings,
                                 chipAnchor = rdpChipAnchor,
                                 onChipAnchorChange = onRdpChipAnchorChange,
+                                micPoint = micPoint,
+                                onMicPointSave = { x, y, w, h -> desktopViewModel.setRdpMicPoint(tab.profileId, x, y, w, h) },
+                                onMicPointClear = { desktopViewModel.clearRdpMicPoint(tab.profileId) },
                                 onTap = { x, y -> desktopViewModel.sendClick(x, y) },
                                 onMiddleClick = { x, y -> desktopViewModel.sendClick(x, y, button = 2) },
                                 onRightClick = { x, y -> desktopViewModel.sendClick(x, y, button = 3) },

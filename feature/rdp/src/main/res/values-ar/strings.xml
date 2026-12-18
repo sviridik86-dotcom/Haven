@@ -21,6 +21,14 @@
     <string name="rdp_orientation_landscape_desc">تثبيت أفقي (اضغط للتبديل إلى عمودي)</string>
     <string name="rdp_orientation_portrait_desc">تثبيت عمودي (اضغط للتبديل إلى تلقائي)</string>
     <string name="rdp_orientation_auto_desc">دوران تلقائي (اضغط للتبديل إلى أفقي)</string>
+    <string name="rdp_mic_button">ميكروفون</string>
+    <string name="rdp_mic_pick_hint">اضغط على زر الميكروفون في الشاشة البعيدة</string>
+    <string name="rdp_mic_confirm_title">هل تريد حفظ موقع زر الميكروفون؟</string>
+    <string name="rdp_mic_coordinates">النقطة البعيدة: %1$d، %2$d (الإطار %3$d × %4$d)</string>
+    <string name="rdp_mic_save">حفظ</string>
+    <string name="rdp_mic_cancel">إلغاء</string>
+    <string name="rdp_mic_reconfigure">اختيار الموقع مرة أخرى</string>
+    <string name="rdp_mic_reset">إعادة ضبط الموقع</string>
 
     <!-- i18n sweep #210 (follow-up batch) -->
     <string name="rdp_hint_legacy_rdp_title">الخادم يستخدم بروتوكول RDP قديمًا غير مشفّر</string>

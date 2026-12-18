@@ -78,6 +78,8 @@ class UserPreferencesRepository @Inject constructor(
     private val toolbarRow2Key = stringPreferencesKey("toolbar_row2") // legacy
     private val toolbarLayoutKey = stringPreferencesKey("toolbar_layout")
     private val snippetLibraryKey = stringPreferencesKey("snippet_library")
+    private fun rdpMicPointKey(profileId: String?) =
+        stringPreferencesKey("rdp_mic_point_${profileId?.takeIf { it.isNotBlank() } ?: "default"}")
     private val toolbarMinButtonWidthKey = intPreferencesKey("toolbar_min_button_width")
     private val toolbarKeyScaleKey = floatPreferencesKey("toolbar_key_scale")
     private val appWindowDefsKey = stringPreferencesKey("app_window_defs")
@@ -2210,6 +2212,19 @@ class UserPreferencesRepository @Inject constructor(
         dataStore.edit { prefs ->
             prefs[snippetLibraryKey] = SnippetOps.libraryToJson(items)
         }
+    }
+
+    /** Saved click target for a profile's remote browser microphone icon: x,y,width,height. */
+    fun rdpMicPoint(profileId: String?): Flow<RdpMicPoint?> = dataStore.data.map { prefs ->
+        prefs[rdpMicPointKey(profileId)]?.let(RdpMicPoint::parse)
+    }
+
+    suspend fun setRdpMicPoint(profileId: String?, point: RdpMicPoint) {
+        dataStore.edit { prefs -> prefs[rdpMicPointKey(profileId)] = point.serialize() }
+    }
+
+    suspend fun clearRdpMicPoint(profileId: String?) {
+        dataStore.edit { prefs -> prefs.remove(rdpMicPointKey(profileId)) }
     }
 
     // --- Saved app windows (single-app cage kiosks; see AppWindowDefList) ---

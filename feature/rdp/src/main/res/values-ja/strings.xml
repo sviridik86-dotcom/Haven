@@ -21,6 +21,14 @@
     <string name="rdp_orientation_landscape_desc">横向きにロック（タップで縦向きに切替）</string>
     <string name="rdp_orientation_portrait_desc">縦向きにロック（タップで自動回転に切替）</string>
     <string name="rdp_orientation_auto_desc">自動回転（タップで横向きに切替）</string>
+    <string name="rdp_mic_button">マイク</string>
+    <string name="rdp_mic_pick_hint">リモート画面のマイクボタンをタップしてください</string>
+    <string name="rdp_mic_confirm_title">マイクボタンの位置を保存しますか？</string>
+    <string name="rdp_mic_coordinates">リモート位置: %1$d, %2$d (フレーム %3$d × %4$d)</string>
+    <string name="rdp_mic_save">保存</string>
+    <string name="rdp_mic_cancel">キャンセル</string>
+    <string name="rdp_mic_reconfigure">位置を選び直す</string>
+    <string name="rdp_mic_reset">位置をリセット</string>
 
     <!-- i18n sweep #210 (follow-up batch) -->
     <string name="rdp_hint_legacy_rdp_title">サーバーが旧式の暗号化なし RDP を使用しています</string>

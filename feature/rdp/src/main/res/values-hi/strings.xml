@@ -21,6 +21,14 @@
     <string name="rdp_orientation_landscape_desc">Landscape लॉक (portrait पर स्विच करने के लिए टैप करें)</string>
     <string name="rdp_orientation_portrait_desc">Portrait लॉक (auto पर स्विच करने के लिए टैप करें)</string>
     <string name="rdp_orientation_auto_desc">Auto rotate (landscape पर स्विच करने के लिए टैप करें)</string>
+    <string name="rdp_mic_button">माइक</string>
+    <string name="rdp_mic_pick_hint">दूरस्थ स्क्रीन पर माइक्रोफ़ोन बटन टैप करें</string>
+    <string name="rdp_mic_confirm_title">माइक्रोफ़ोन बटन का स्थान सहेजें?</string>
+    <string name="rdp_mic_coordinates">दूरस्थ बिंदु: %1$d, %2$d (फ़्रेम %3$d × %4$d)</string>
+    <string name="rdp_mic_save">सहेजें</string>
+    <string name="rdp_mic_cancel">रद्द करें</string>
+    <string name="rdp_mic_reconfigure">स्थान फिर चुनें</string>
+    <string name="rdp_mic_reset">स्थान रीसेट करें</string>
 
     <!-- i18n sweep #210 (follow-up batch) -->
     <string name="rdp_hint_legacy_rdp_title">सर्वर पुराने, बिना एन्क्रिप्शन वाले RDP का उपयोग कर रहा है</string>

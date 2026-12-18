@@ -24,6 +24,14 @@
     <string name="rdp_orientation_landscape_desc">Закључај положено (тап да пређете на усправно)</string>
     <string name="rdp_orientation_portrait_desc">Закључај усправно (тап да пређете на ауто)</string>
     <string name="rdp_orientation_auto_desc">Ауто ротација (тап да пређете на положено)</string>
+    <string name="rdp_mic_button">Микрофон</string>
+    <string name="rdp_mic_pick_hint">Додирните дугме микрофона на удаљеном екрану</string>
+    <string name="rdp_mic_confirm_title">Сачувати локацију дугмета микрофона?</string>
+    <string name="rdp_mic_coordinates">Удаљена тачка: %1$d, %2$d (кадар %3$d × %4$d)</string>
+    <string name="rdp_mic_save">Сачувај</string>
+    <string name="rdp_mic_cancel">Откажи</string>
+    <string name="rdp_mic_reconfigure">Поново изабери локацију</string>
+    <string name="rdp_mic_reset">Ресетуј локацију</string>
     <string name="rdp_hint_legacy_rdp_title">Сервер користи застарели нешифровани RDP</string>
     <string name="rdp_hint_legacy_rdp_body">Haven подржава само TLS-шифровани RDP. Ваш сервер (обично xrdp на Линуксу) је испреговарао застарели STANDARD_RDP_SECURITY протокол — најчешће зато што недостаје или не може да се прочита серверов TLS сертификат. Поново генеришите /etc/xrdp/cert.pem и /etc/xrdp/key.pem на серверу, па поново покрените xrdp.</string>
     <string name="rdp_hint_legacy_rdp_link">Упутства за исправку на страни сервера</string>

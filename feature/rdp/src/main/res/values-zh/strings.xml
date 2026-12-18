@@ -21,6 +21,14 @@
     <string name="rdp_orientation_landscape_desc">锁定横屏（点击切换为竖屏）</string>
     <string name="rdp_orientation_portrait_desc">锁定竖屏（点击切换为自动）</string>
     <string name="rdp_orientation_auto_desc">自动旋转（点击切换为横屏）</string>
+    <string name="rdp_mic_button">麦克风</string>
+    <string name="rdp_mic_pick_hint">点击远程屏幕上的麦克风按钮</string>
+    <string name="rdp_mic_confirm_title">保存麦克风按钮的位置？</string>
+    <string name="rdp_mic_coordinates">远程点：%1$d，%2$d（画面 %3$d × %4$d）</string>
+    <string name="rdp_mic_save">保存</string>
+    <string name="rdp_mic_cancel">取消</string>
+    <string name="rdp_mic_reconfigure">重新选择位置</string>
+    <string name="rdp_mic_reset">重置位置</string>
 
     <!-- i18n sweep #210 (follow-up batch) -->
     <string name="rdp_hint_legacy_rdp_title">服务器正在使用过时的未加密 RDP</string>

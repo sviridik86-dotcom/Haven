@@ -20,6 +20,14 @@
     <string name="rdp_orientation_landscape_desc">Bloquear horizontal (toca para cambiar a vertical)</string>
     <string name="rdp_orientation_portrait_desc">Bloquear vertical (toca para cambiar a automático)</string>
     <string name="rdp_orientation_auto_desc">Rotación automática (toca para cambiar a horizontal)</string>
+    <string name="rdp_mic_button">Micrófono</string>
+    <string name="rdp_mic_pick_hint">Toca el botón del micrófono en la pantalla remota</string>
+    <string name="rdp_mic_confirm_title">¿Guardar la ubicación del botón del micrófono?</string>
+    <string name="rdp_mic_coordinates">Punto remoto: %1$d, %2$d (fotograma %3$d × %4$d)</string>
+    <string name="rdp_mic_save">Guardar</string>
+    <string name="rdp_mic_cancel">Cancelar</string>
+    <string name="rdp_mic_reconfigure">Elegir ubicación de nuevo</string>
+    <string name="rdp_mic_reset">Restablecer ubicación</string>
 
     <!-- i18n sweep #210 (follow-up batch) -->
     <string name="rdp_hint_legacy_rdp_title">El servidor usa RDP heredado sin cifrar</string>

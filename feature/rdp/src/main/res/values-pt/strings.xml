@@ -21,6 +21,14 @@
     <string name="rdp_orientation_landscape_desc">Fixar paisagem (toque para retrato)</string>
     <string name="rdp_orientation_portrait_desc">Fixar retrato (toque para automático)</string>
     <string name="rdp_orientation_auto_desc">Rotação automática (toque para paisagem)</string>
+    <string name="rdp_mic_button">Microfone</string>
+    <string name="rdp_mic_pick_hint">Toque no botão do microfone na tela remota</string>
+    <string name="rdp_mic_confirm_title">Salvar a localização do botão do microfone?</string>
+    <string name="rdp_mic_coordinates">Ponto remoto: %1$d, %2$d (quadro %3$d × %4$d)</string>
+    <string name="rdp_mic_save">Salvar</string>
+    <string name="rdp_mic_cancel">Cancelar</string>
+    <string name="rdp_mic_reconfigure">Escolher localização novamente</string>
+    <string name="rdp_mic_reset">Redefinir localização</string>
 
     <!-- i18n sweep #210 (follow-up batch) -->
     <string name="rdp_hint_legacy_rdp_title">O servidor está usando RDP antigo sem criptografia</string>

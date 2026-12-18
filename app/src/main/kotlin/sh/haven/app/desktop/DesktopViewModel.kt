@@ -28,6 +28,7 @@ import sh.haven.core.data.desktop.DesktopInputHandle
 import sh.haven.core.data.desktop.DesktopStatus
 import sh.haven.core.data.preferences.AppWindowDef
 import sh.haven.core.data.preferences.AppWindowOrigin
+import sh.haven.core.data.preferences.RdpMicPoint
 import sh.haven.core.data.preferences.UserPreferencesRepository
 import sh.haven.core.data.repository.ConnectionLogRepository
 import sh.haven.core.data.repository.ConnectionRepository
@@ -113,6 +114,21 @@ class DesktopViewModel @Inject constructor(
         viewModelScope.launch {
             preferencesRepository.toggleItemPinned(itemKey)
         }
+    }
+
+    fun rdpMicPoint(profileId: String?) = preferencesRepository.rdpMicPoint(profileId)
+
+    fun setRdpMicPoint(profileId: String?, x: Int, y: Int, width: Int, height: Int) {
+        viewModelScope.launch {
+            val point = RdpMicPoint(x, y, width, height)
+            if (RdpMicPoint.parse(point.serialize()) != null) {
+                preferencesRepository.setRdpMicPoint(profileId, point)
+            }
+        }
+    }
+
+    fun clearRdpMicPoint(profileId: String?) {
+        viewModelScope.launch { preferencesRepository.clearRdpMicPoint(profileId) }
     }
 
     fun toggleItemLocked(

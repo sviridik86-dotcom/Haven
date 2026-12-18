@@ -8,6 +8,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -34,10 +36,12 @@ import androidx.compose.material.icons.filled.FullscreenExit
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.KeyboardHide
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.OpenWith
 import androidx.compose.material.icons.filled.PanTool
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.TouchApp
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -48,6 +52,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -61,6 +66,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
@@ -93,6 +100,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import sh.haven.core.data.preferences.ToolbarKey
 import sh.haven.core.data.preferences.ToolbarLayout
+import sh.haven.core.data.preferences.RdpMicPoint
 import sh.haven.core.ui.CursorOverlay
 import sh.haven.core.ui.DEFAULT_REMOTE_DESKTOP_MAX_ZOOM
 import sh.haven.core.ui.DesktopOrientationMode
@@ -134,6 +142,9 @@ fun RdpSessionContent(
     onToolbarLayoutChanged: (ToolbarLayout) -> Unit = {},
     onSnippetLibraryChanged: (List<sh.haven.core.data.preferences.ToolbarItem.Custom>) -> Unit = {},
     onOpenToolbarSettings: () -> Unit = {},
+    micPoint: RdpMicPoint? = null,
+    onMicPointSave: (Int, Int, Int, Int) -> Unit = { _, _, _, _ -> },
+    onMicPointClear: () -> Unit = {},
     onTap: (Int, Int) -> Unit,
     /** Two-finger tap or middle mouse button → middle-button click at the tapped point (X11 button 2). */
     onMiddleClick: (Int, Int) -> Unit = { _, _ -> },
@@ -260,6 +271,9 @@ fun RdpSessionContent(
             onToolbarLayoutChanged = onToolbarLayoutChanged,
             onSnippetLibraryChanged = onSnippetLibraryChanged,
             onOpenToolbarSettings = onOpenToolbarSettings,
+            micPoint = micPoint,
+            onMicPointSave = onMicPointSave,
+            onMicPointClear = onMicPointClear,
             onTap = onTap,
             onMiddleClick = onMiddleClick,
             onRightClick = onRightClick,
@@ -465,6 +479,9 @@ private fun RdpViewer(
     onToolbarLayoutChanged: (ToolbarLayout) -> Unit = {},
     onSnippetLibraryChanged: (List<sh.haven.core.data.preferences.ToolbarItem.Custom>) -> Unit = {},
     onOpenToolbarSettings: () -> Unit = {},
+    micPoint: RdpMicPoint? = null,
+    onMicPointSave: (Int, Int, Int, Int) -> Unit = { _, _, _, _ -> },
+    onMicPointClear: () -> Unit = {},
     onTap: (Int, Int) -> Unit,
     onMiddleClick: (Int, Int) -> Unit = { _, _ -> },
     onRightClick: (Int, Int) -> Unit = { _, _ -> },
@@ -822,6 +839,9 @@ private fun RdpViewer(
     // Trackpad sensitivity dialog (#696) — opened from the speed button next
     // to the input-mode toggle while TOUCHPAD is active.
     var showSensitivityDialog by remember { mutableStateOf(false) }
+    var selectingMicPoint by rememberSaveable { mutableStateOf(false) }
+    var pendingMicPoint by remember { mutableStateOf<RdpMicPoint?>(null) }
+    var showMicPointMenu by remember { mutableStateOf(false) }
 
     // Auto-hide overlay after 4 seconds
     LaunchedEffect(overlayVisible) {
@@ -903,7 +923,24 @@ private fun RdpViewer(
             onReleaseButton = onReleaseButton,
             gestureKey = touchscreenViewportNav,
             customTouchGestureHandler = { firstDown, viewSize ->
-                if (shouldForwardTouchscreenContacts(effectiveInputMode, onTouchFrame != null, touchscreenViewportNav)) {
+                if (selectingMicPoint) {
+                    val picked = screenToRemoteDesktop(
+                        offset = firstDown.position,
+                        viewSize = viewSize,
+                        fbWidth = frame.width,
+                        fbHeight = frame.height,
+                        zoom = viewportState.zoom,
+                        panX = viewportState.panX,
+                        panY = viewportState.panY,
+                    )
+                    pendingMicPoint = RdpMicPoint(picked.first, picked.second, frame.width, frame.height)
+                    selectingMicPoint = false
+                    do {
+                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                        event.changes.forEach { it.consume() }
+                    } while (event.changes.any { it.pressed })
+                    true
+                } else if (shouldForwardTouchscreenContacts(effectiveInputMode, onTouchFrame != null, touchscreenViewportNav)) {
                     // #778: native MS-RDPEI multi-touch passthrough.
                     val touchCallback = onTouchFrame!!
                     val activeTouchIds = HashSet<Long>()
@@ -1228,6 +1265,19 @@ private fun RdpViewer(
                     Icon(Icons.Default.ContentPaste, contentDescription = ToolbarKey.PASTE.label)
                 }
 
+                MicActionButton(
+                    configured = micPoint != null,
+                    onClick = {
+                        if (micPoint == null) selectingMicPoint = true
+                        else {
+                            val (x, y) = scaleMicPoint(micPoint, frame.width, frame.height)
+                            onTap(x, y)
+                        }
+                    },
+                    onLongClick = { if (micPoint != null) showMicPointMenu = true },
+                    description = stringResource(R.string.rdp_mic_button),
+                )
+
                 IconButton(onClick = onCycleOrientation) {
                     Icon(orientationMode.icon, contentDescription = orientationDesc)
                 }
@@ -1260,6 +1310,17 @@ private fun RdpViewer(
                     sh.haven.core.ui.ExternalDisplayToggle(externalDisplay.isProjecting) {
                         externalDisplay.toggleProjection()
                     }
+                }
+
+                if (selectingMicPoint) {
+                    Text(
+                        text = stringResource(R.string.rdp_mic_pick_hint),
+                        color = MaterialTheme.colorScheme.onError,
+                        modifier = Modifier
+                            .weight(1f)
+                            .background(MaterialTheme.colorScheme.error, RoundedCornerShape(8.dp))
+                            .padding(horizontal = 8.dp, vertical = 6.dp),
+                    )
                 }
 
                 Spacer(Modifier.weight(1f))
@@ -1382,6 +1443,19 @@ private fun RdpViewer(
                             contentDescription = stringResource(R.string.rdp_cd_toggle_keyboard),
                         )
                     }
+                    MicActionButton(
+                        configured = micPoint != null,
+                        onClick = {
+                            overlayVisible = false
+                            if (micPoint == null) selectingMicPoint = true
+                            else {
+                                val (x, y) = scaleMicPoint(micPoint, frame.width, frame.height)
+                                onTap(x, y)
+                            }
+                        },
+                        onLongClick = { if (micPoint != null) showMicPointMenu = true },
+                        description = stringResource(R.string.rdp_mic_button),
+                    )
                     IconButton(onClick = {
                         overlayVisible = false
                         pasteClipboard()
@@ -1446,6 +1520,97 @@ private fun RdpViewer(
             onSetSensitivity = { onSetTouchpadSensitivity?.invoke(it) },
             onDismiss = { showSensitivityDialog = false },
         )
+    }
+
+    if (selectingMicPoint) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(top = 16.dp),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            Text(
+                text = stringResource(R.string.rdp_mic_pick_hint),
+                color = MaterialTheme.colorScheme.onError,
+                modifier = Modifier
+                    .background(MaterialTheme.colorScheme.error, RoundedCornerShape(12.dp))
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+            )
+        }
+    }
+    pendingMicPoint?.let { point ->
+        AlertDialog(
+            onDismissRequest = { pendingMicPoint = null },
+            title = { Text(stringResource(R.string.rdp_mic_confirm_title)) },
+            text = { Text(stringResource(R.string.rdp_mic_coordinates, point.x, point.y, point.width, point.height)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    onMicPointSave(point.x, point.y, point.width, point.height)
+                    pendingMicPoint = null
+                }) { Text(stringResource(R.string.rdp_mic_save)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingMicPoint = null }) { Text(stringResource(R.string.rdp_mic_cancel)) }
+            },
+        )
+    }
+    if (showMicPointMenu) {
+        AlertDialog(
+            onDismissRequest = { showMicPointMenu = false },
+            title = { Text(stringResource(R.string.rdp_mic_button)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showMicPointMenu = false
+                    selectingMicPoint = true
+                }) { Text(stringResource(R.string.rdp_mic_reconfigure)) }
+            },
+            dismissButton = {
+                Row {
+                    TextButton(onClick = {
+                        showMicPointMenu = false
+                        onMicPointClear()
+                    }) { Text(stringResource(R.string.rdp_mic_reset)) }
+                    TextButton(onClick = { showMicPointMenu = false }) { Text(stringResource(R.string.rdp_mic_cancel)) }
+                }
+            },
+        )
+    }
+}
+
+private fun scaleMicPoint(point: RdpMicPoint, width: Int, height: Int): Pair<Int, Int> {
+    if (width <= 0 || height <= 0 || point.width <= 0 || point.height <= 0) return 0 to 0
+    val x = (point.x.toDouble() * width / point.width).toInt().coerceIn(0, width - 1)
+    val y = (point.y.toDouble() * height / point.height).toInt().coerceIn(0, height - 1)
+    return x to y
+}
+
+@Composable
+private fun MicActionButton(
+    configured: Boolean,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+    description: String,
+) {
+    val haptics = LocalHapticFeedback.current
+    Surface(
+        color = MaterialTheme.colorScheme.error,
+        contentColor = MaterialTheme.colorScheme.onError,
+        shape = RoundedCornerShape(14.dp),
+        modifier = Modifier
+            .padding(horizontal = 4.dp)
+            .combinedClickable(
+                onClick = { haptics.performHapticFeedback(HapticFeedbackType.LongPress); onClick() },
+                onLongClick = onLongClick,
+            ),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Icon(Icons.Filled.Mic, contentDescription = description, modifier = Modifier.size(24.dp))
+            Text(description, style = MaterialTheme.typography.labelLarge)
+        }
     }
 }
 

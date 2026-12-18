@@ -21,6 +21,14 @@
     <string name="rdp_orientation_landscape_desc">Bloquer en paysage (appuyer pour passer en portrait)</string>
     <string name="rdp_orientation_portrait_desc">Bloquer en portrait (appuyer pour passer en automatique)</string>
     <string name="rdp_orientation_auto_desc">Rotation automatique (appuyer pour passer en paysage)</string>
+    <string name="rdp_mic_button">Micro</string>
+    <string name="rdp_mic_pick_hint">Touchez le bouton du micro sur l’écran distant</string>
+    <string name="rdp_mic_confirm_title">Enregistrer l’emplacement du bouton micro ?</string>
+    <string name="rdp_mic_coordinates">Point distant : %1$d, %2$d (image %3$d × %4$d)</string>
+    <string name="rdp_mic_save">Enregistrer</string>
+    <string name="rdp_mic_cancel">Annuler</string>
+    <string name="rdp_mic_reconfigure">Choisir à nouveau l’emplacement</string>
+    <string name="rdp_mic_reset">Réinitialiser l’emplacement</string>
 
     <!-- i18n sweep #210 (follow-up batch) -->
     <string name="rdp_hint_legacy_rdp_title">Le serveur utilise un RDP ancien non chiffré</string>

@@ -20,6 +20,14 @@
     <string name="rdp_orientation_landscape_desc">Заблокировать альбомную (нажмите для переключения на портретную)</string>
     <string name="rdp_orientation_portrait_desc">Заблокировать портретную (нажмите для переключения на авто)</string>
     <string name="rdp_orientation_auto_desc">Авто-поворот (нажмите для переключения на альбомную)</string>
+    <string name="rdp_mic_button">Микрофон</string>
+    <string name="rdp_mic_pick_hint">Нажмите кнопку микрофона на удалённом экране</string>
+    <string name="rdp_mic_confirm_title">Сохранить расположение кнопки микрофона?</string>
+    <string name="rdp_mic_coordinates">Точка на удалённом экране: %1$d, %2$d (кадр %3$d × %4$d)</string>
+    <string name="rdp_mic_save">Сохранить</string>
+    <string name="rdp_mic_cancel">Отмена</string>
+    <string name="rdp_mic_reconfigure">Выбрать точку заново</string>
+    <string name="rdp_mic_reset">Сбросить точку</string>
 
     <!-- i18n sweep #210 (follow-up batch) -->
     <string name="rdp_hint_legacy_rdp_title">Сервер использует устаревший незашифрованный RDP</string>

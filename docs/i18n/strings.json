@@ -33778,6 +33778,171 @@
      }
     },
     {
+     "name": "rdp_mic_button",
+     "en": "Mic",
+     "comment": "",
+     "args": [],
+     "t": {
+      "ar": "ميكروفون",
+      "bn": "মাইক",
+      "de": "Mikrofon",
+      "es": "Micrófono",
+      "fr": "Micro",
+      "hi": "माइक",
+      "ja": "マイク",
+      "ko": "마이크",
+      "pt": "Microfone",
+      "ru": "Микрофон",
+      "sr": "Микрофон",
+      "zh": "麦克风"
+     }
+    },
+    {
+     "name": "rdp_mic_pick_hint",
+     "en": "Tap the microphone button on the remote screen",
+     "comment": "",
+     "args": [],
+     "t": {
+      "ar": "اضغط على زر الميكروفون في الشاشة البعيدة",
+      "bn": "দূরবর্তী স্ক্রিনের মাইক্রোফোন বোতামে ট্যাপ করুন",
+      "de": "Tippe auf die Mikrofonschaltfläche auf dem Remote-Bildschirm",
+      "es": "Toca el botón del micrófono en la pantalla remota",
+      "fr": "Touchez le bouton du micro sur l’écran distant",
+      "hi": "दूरस्थ स्क्रीन पर माइक्रोफ़ोन बटन टैप करें",
+      "ja": "リモート画面のマイクボタンをタップしてください",
+      "ko": "원격 화면의 마이크 버튼을 누르세요",
+      "pt": "Toque no botão do microfone na tela remota",
+      "ru": "Нажмите кнопку микрофона на удалённом экране",
+      "sr": "Додирните дугме микрофона на удаљеном екрану",
+      "zh": "点击远程屏幕上的麦克风按钮"
+     }
+    },
+    {
+     "name": "rdp_mic_confirm_title",
+     "en": "Save microphone button location?",
+     "comment": "",
+     "args": [],
+     "t": {
+      "ar": "هل تريد حفظ موقع زر الميكروفون؟",
+      "bn": "মাইক্রোফোন বোতামের অবস্থান সংরক্ষণ করবেন?",
+      "de": "Position der Mikrofonschaltfläche speichern?",
+      "es": "¿Guardar la ubicación del botón del micrófono?",
+      "fr": "Enregistrer l’emplacement du bouton micro ?",
+      "hi": "माइक्रोफ़ोन बटन का स्थान सहेजें?",
+      "ja": "マイクボタンの位置を保存しますか？",
+      "ko": "마이크 버튼 위치를 저장할까요?",
+      "pt": "Salvar a localização do botão do microfone?",
+      "ru": "Сохранить расположение кнопки микрофона?",
+      "sr": "Сачувати локацију дугмета микрофона?",
+      "zh": "保存麦克风按钮的位置？"
+     }
+    },
+    {
+     "name": "rdp_mic_coordinates",
+     "en": "Remote point: %1$d, %2$d (frame %3$d × %4$d)",
+     "comment": "",
+     "args": [
+      "%1$d",
+      "%2$d",
+      "%3$d",
+      "%4$d"
+     ],
+     "t": {
+      "ar": "النقطة البعيدة: %1$d، %2$d (الإطار %3$d × %4$d)",
+      "bn": "দূরবর্তী বিন্দু: %1$d, %2$d (ফ্রেম %3$d × %4$d)",
+      "de": "Remote-Punkt: %1$d, %2$d (Frame %3$d × %4$d)",
+      "es": "Punto remoto: %1$d, %2$d (fotograma %3$d × %4$d)",
+      "fr": "Point distant : %1$d, %2$d (image %3$d × %4$d)",
+      "hi": "दूरस्थ बिंदु: %1$d, %2$d (फ़्रेम %3$d × %4$d)",
+      "ja": "リモート位置: %1$d, %2$d (フレーム %3$d × %4$d)",
+      "ko": "원격 좌표: %1$d, %2$d (프레임 %3$d × %4$d)",
+      "pt": "Ponto remoto: %1$d, %2$d (quadro %3$d × %4$d)",
+      "ru": "Точка на удалённом экране: %1$d, %2$d (кадр %3$d × %4$d)",
+      "sr": "Удаљена тачка: %1$d, %2$d (кадар %3$d × %4$d)",
+      "zh": "远程点：%1$d，%2$d（画面 %3$d × %4$d）"
+     }
+    },
+    {
+     "name": "rdp_mic_save",
+     "en": "Save",
+     "comment": "",
+     "args": [],
+     "t": {
+      "ar": "حفظ",
+      "bn": "সংরক্ষণ",
+      "de": "Speichern",
+      "es": "Guardar",
+      "fr": "Enregistrer",
+      "hi": "सहेजें",
+      "ja": "保存",
+      "ko": "저장",
+      "pt": "Salvar",
+      "ru": "Сохранить",
+      "sr": "Сачувај",
+      "zh": "保存"
+     }
+    },
+    {
+     "name": "rdp_mic_cancel",
+     "en": "Cancel",
+     "comment": "",
+     "args": [],
+     "t": {
+      "ar": "إلغاء",
+      "bn": "বাতিল",
+      "de": "Abbrechen",
+      "es": "Cancelar",
+      "fr": "Annuler",
+      "hi": "रद्द करें",
+      "ja": "キャンセル",
+      "ko": "취소",
+      "pt": "Cancelar",
+      "ru": "Отмена",
+      "sr": "Откажи",
+      "zh": "取消"
+     }
+    },
+    {
+     "name": "rdp_mic_reconfigure",
+     "en": "Choose location again",
+     "comment": "",
+     "args": [],
+     "t": {
+      "ar": "اختيار الموقع مرة أخرى",
+      "bn": "আবার অবস্থান বেছে নিন",
+      "de": "Position erneut auswählen",
+      "es": "Elegir ubicación de nuevo",
+      "fr": "Choisir à nouveau l’emplacement",
+      "hi": "स्थान फिर चुनें",
+      "ja": "位置を選び直す",
+      "ko": "위치 다시 선택",
+      "pt": "Escolher localização novamente",
+      "ru": "Выбрать точку заново",
+      "sr": "Поново изабери локацију",
+      "zh": "重新选择位置"
+     }
+    },
+    {
+     "name": "rdp_mic_reset",
+     "en": "Reset location",
+     "comment": "",
+     "args": [],
+     "t": {
+      "ar": "إعادة ضبط الموقع",
+      "bn": "অবস্থান রিসেট",
+      "de": "Position zurücksetzen",
+      "es": "Restablecer ubicación",
+      "fr": "Réinitialiser l’emplacement",
+      "hi": "स्थान रीसेट करें",
+      "ja": "位置をリセット",
+      "ko": "위치 초기화",
+      "pt": "Redefinir localização",
+      "ru": "Сбросить точку",
+      "sr": "Ресетуј локацију",
+      "zh": "重置位置"
+     }
+    },
+    {
      "name": "rdp_hint_legacy_rdp_title",
      "en": "Server is using legacy unencrypted RDP",
      "comment": "Error hints (rdpErrorHint)",

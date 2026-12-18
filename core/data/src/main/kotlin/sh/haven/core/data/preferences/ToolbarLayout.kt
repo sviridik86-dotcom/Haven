@@ -23,6 +23,21 @@ sealed class ToolbarItem {
     }
 }
 
+/** Remote framebuffer coordinate chosen for a profile's one-tap RDP action. */
+data class RdpMicPoint(val x: Int, val y: Int, val width: Int, val height: Int) {
+    fun serialize(): String = "$x,$y,$width,$height"
+
+    companion object {
+        fun parse(value: String): RdpMicPoint? {
+            val parts = value.split(',').mapNotNull { it.toIntOrNull() }
+            if (parts.size != 4) return null
+            val (x, y, width, height) = parts
+            if (width <= 0 || height <= 0 || x !in 0 until width || y !in 0 until height) return null
+            return RdpMicPoint(x, y, width, height)
+        }
+    }
+}
+
 /**
  * Complete toolbar layout: an ordered list of rows, each containing ordered items.
  *
