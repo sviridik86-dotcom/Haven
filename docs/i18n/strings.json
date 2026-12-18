@@ -40178,9 +40178,69 @@
      }
     },
     {
+     "name": "settings_rdp_desktop_auto_title",
+     "en": "Match device screen",
+     "comment": "Patched: auto-fit RDP desktop size/scale to the device (Windows App match-this-device style).",
+     "args": [],
+     "t": {
+      "ar": "Match device screen",
+      "bn": "Match device screen",
+      "de": "Match device screen",
+      "es": "Match device screen",
+      "fr": "Match device screen",
+      "hi": "Match device screen",
+      "ja": "Match device screen",
+      "ko": "Match device screen",
+      "pt": "Match device screen",
+      "ru": "Подгонять под экран",
+      "sr": "Match device screen",
+      "zh": "Match device screen"
+     }
+    },
+    {
+     "name": "settings_rdp_desktop_auto_subtitle",
+     "en": "Request the device resolution and density scale, and follow the visible canvas on rotation — like Windows App.",
+     "comment": "Patched: auto-fit RDP desktop size/scale to the device (Windows App match-this-device style).",
+     "args": [],
+     "t": {
+      "ar": "Request the device resolution and density scale, and follow the visible canvas on rotation — like Windows App.",
+      "bn": "Request the device resolution and density scale, and follow the visible canvas on rotation — like Windows App.",
+      "de": "Request the device resolution and density scale, and follow the visible canvas on rotation — like Windows App.",
+      "es": "Request the device resolution and density scale, and follow the visible canvas on rotation — like Windows App.",
+      "fr": "Request the device resolution and density scale, and follow the visible canvas on rotation — like Windows App.",
+      "hi": "Request the device resolution and density scale, and follow the visible canvas on rotation — like Windows App.",
+      "ja": "Request the device resolution and density scale, and follow the visible canvas on rotation — like Windows App.",
+      "ko": "Request the device resolution and density scale, and follow the visible canvas on rotation — like Windows App.",
+      "pt": "Request the device resolution and density scale, and follow the visible canvas on rotation — like Windows App.",
+      "ru": "Запрашивать разрешение и масштаб экрана телефона и следовать за видимой областью при повороте — как в Windows App.",
+      "sr": "Request the device resolution and density scale, and follow the visible canvas on rotation — like Windows App.",
+      "zh": "Request the device resolution and density scale, and follow the visible canvas on rotation — like Windows App."
+     }
+    },
+    {
+     "name": "settings_rdp_desktop_auto_on",
+     "en": "Auto — matches this device",
+     "comment": "Patched: auto-fit RDP desktop size/scale to the device (Windows App match-this-device style).",
+     "args": [],
+     "t": {
+      "ar": "Auto — matches this device",
+      "bn": "Auto — matches this device",
+      "de": "Auto — matches this device",
+      "es": "Auto — matches this device",
+      "fr": "Auto — matches this device",
+      "hi": "Auto — matches this device",
+      "ja": "Auto — matches this device",
+      "ko": "Auto — matches this device",
+      "pt": "Auto — matches this device",
+      "ru": "Авто — подстраивается под экран",
+      "sr": "Auto — matches this device",
+      "zh": "Auto — matches this device"
+     }
+    },
+    {
      "name": "settings_touchpad_input_title",
      "en": "Touchpad input",
-     "comment": "RDP desktop size (#422): Haven asked every server for 1920x1080 with no way to change it, so a server drawing a different size had its updates discarded. %1$d and %2$d are the width and height in pixels.",
+     "comment": "Patched: auto-fit RDP desktop size/scale to the device (Windows App match-this-device style).",
      "args": [],
      "t": {
       "ar": "إدخال لوحة اللمس",
@@ -40200,7 +40260,7 @@
     {
      "name": "settings_touchpad_input_direct_subtitle",
      "en": "Direct touch — finger position is the pointer. Toggle on for trackpad-style input.",
-     "comment": "RDP desktop size (#422): Haven asked every server for 1920x1080 with no way to change it, so a server drawing a different size had its updates discarded. %1$d and %2$d are the width and height in pixels.",
+     "comment": "Patched: auto-fit RDP desktop size/scale to the device (Windows App match-this-device style).",
      "args": [],
      "t": {
       "ar": "لمس مباشر — موضع الإصبع هو المؤشر. فعّله للإدخال على نمط لوحة اللمس.",
@@ -40220,7 +40280,7 @@
     {
      "name": "settings_touchpad_input_touchpad_subtitle",
      "en": "Drag moves the remote cursor; tap clicks at the cursor. The viewport follows the cursor when zoomed.",
-     "comment": "RDP desktop size (#422): Haven asked every server for 1920x1080 with no way to change it, so a server drawing a different size had its updates discarded. %1$d and %2$d are the width and height in pixels.",
+     "comment": "Patched: auto-fit RDP desktop size/scale to the device (Windows App match-this-device style).",
      "args": [],
      "t": {
       "ar": "السحب يحرّك المؤشر البعيد؛ النقر ينقر عند المؤشر. تتبع منطقة العرض المؤشر عند التكبير.",
@@ -40240,7 +40300,7 @@
     {
      "name": "settings_bandwidth_suggest_title",
      "en": "Suggest 256 colours on slow VNC links",
-     "comment": "RDP desktop size (#422): Haven asked every server for 1920x1080 with no way to change it, so a server drawing a different size had its updates discarded. %1$d and %2$d are the width and height in pixels.",
+     "comment": "Patched: auto-fit RDP desktop size/scale to the device (Windows App match-this-device style).",
      "args": [],
      "t": {
       "ar": "اقتراح 256 لونًا على اتصالات VNC البطيئة",
@@ -40260,7 +40320,7 @@
     {
      "name": "settings_bandwidth_suggest_subtitle",
      "en": "Detects throughput below ~1 Mbps after a few seconds and offers a one-tap reconnect at 256 colours. Off silences the prompt.",
-     "comment": "RDP desktop size (#422): Haven asked every server for 1920x1080 with no way to change it, so a server drawing a different size had its updates discarded. %1$d and %2$d are the width and height in pixels.",
+     "comment": "Patched: auto-fit RDP desktop size/scale to the device (Windows App match-this-device style).",
      "args": [],
      "t": {
       "ar": "يكتشف معدل نقل أقل من ~1 ميجابت/ثانية بعد بضع ثوانٍ ويعرض إعادة الاتصال بـ 256 لونًا بنقرة واحدة. إيقاف التشغيل يلغي الإشعار.",
