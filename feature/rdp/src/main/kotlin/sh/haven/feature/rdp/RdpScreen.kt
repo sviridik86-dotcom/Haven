@@ -746,83 +746,6 @@ private fun RdpViewer(
         }
     }
 
-    // Patched: auto-fit "match this device" — report the canvas size to the
-    // session so its desktop resolution follows the visible viewport (rotation,
-    // fold/unfold), skipping while the IME is up.
-    val rdpConfiguration = LocalConfiguration.current
-    LaunchedEffect(
-        viewportState.viewSize,
-        imeVisible,
-        rdpConfiguration.densityDpi,
-        isActive,
-        onViewportResized != null,
-    ) {
-        val cb = onViewportResized ?: return@LaunchedEffect
-        if (!isActive || imeVisible) return@LaunchedEffect
-        val size = viewportState.viewSize
-        if (size.width > 0 && size.height > 0) {
-            cb(
-                size.width,
-                size.height,
-                sh.haven.core.rdp.RdpAutoDesktopSizing.scalePercentForDensity(rdpConfiguration.densityDpi),
-            )
-        }
-    }
-
-    // Patched: never leave black side bars when the remote framebuffer aspect is
-    // taller than the visible canvas (the normal case when the desktop is
-    // full-screen portrait while the toolbar/keyboard reduce the canvas, or
-    // until the session follows the view size). If the contain-fit would leave
-    // horizontal bars, zoom to fill the width; the canvas clips vertically and
-    // the existing pan gestures reach the rest. Works with or without the IME
-    // open, and restores the user's own transform once the aspects match.
-    var autoFillZoomActive by remember { mutableStateOf(false) }
-    var autoFillZoomLast by remember { mutableStateOf(1f) }
-    var autoFillZoomRestore by remember { mutableStateOf<Triple<Float, Float, Float>?>(null) }
-    LaunchedEffect(imeVisible, viewportState.viewSize, frame) {
-        val f = frame
-        val size = viewportState.viewSize
-        if (f.width <= 0 || f.height <= 0 || size.width <= 0 || size.height <= 0) {
-            return@LaunchedEffect
-        }
-        val contain = minOf(size.width.toFloat() / f.width, size.height.toFloat() / f.height)
-        val fillWidth = size.width.toFloat() / f.width
-        val factor = if (contain > 0f) fillWidth / contain else 1f
-        val threshold = if (imeVisible) 1.05f else 1.08f
-        val desired = if (factor > threshold) {
-            factor.coerceAtMost(sh.haven.core.ui.DEFAULT_REMOTE_DESKTOP_MAX_ZOOM)
-        } else {
-            1f
-        }
-        if (!autoFillZoomActive) {
-            if (desired > 1.01f && viewportState.zoom <= 1.05f) {
-                autoFillZoomRestore = Triple(viewportState.zoom, viewportState.panX, viewportState.panY)
-                autoFillZoomLast = desired
-                autoFillZoomActive = true
-                viewportState.applyTransform(
-                    sh.haven.core.ui.RemoteViewportTransform(zoom = desired, panX = 0f, panY = 0f),
-                )
-            }
-        } else {
-            val untouched = kotlin.math.abs(viewportState.zoom - autoFillZoomLast) < 0.02f
-            if (desired <= 1.01f) {
-                if (untouched) {
-                    autoFillZoomRestore?.let { (z, px, py) ->
-                        viewportState.applyTransform(
-                            sh.haven.core.ui.RemoteViewportTransform(zoom = z, panX = px, panY = py),
-                        )
-                    }
-                }
-                autoFillZoomRestore = null
-                autoFillZoomActive = false
-            } else if (untouched && kotlin.math.abs(desired - autoFillZoomLast) > 0.02f) {
-                autoFillZoomLast = desired
-                viewportState.applyTransform(
-                    sh.haven.core.ui.RemoteViewportTransform(zoom = desired, panX = 0f, panY = 0f),
-                )
-            }
-        }
-    }
     val currentImeVisible by rememberUpdatedState(imeVisible)
     val currentFieldFocused by rememberUpdatedState(fieldFocused)
     val currentKeyboardVisible by rememberUpdatedState(keyboardVisible)
@@ -1510,17 +1433,6 @@ private fun RdpViewer(
             }
         }
     }
-    } // end Box
-
-    if (showSensitivityDialog) {
-        RemoteTrackpadSensitivityDialog(
-            sensitivity = touchpadSensitivity,
-            title = stringResource(R.string.rdp_cd_trackpad_sensitivity),
-            closeLabel = stringResource(R.string.rdp_action_close),
-            onSetSensitivity = { onSetTouchpadSensitivity?.invoke(it) },
-            onDismiss = { showSensitivityDialog = false },
-        )
-    }
 
     if (selectingMicPoint) {
         Box(
@@ -1538,6 +1450,18 @@ private fun RdpViewer(
             )
         }
     }
+    } // end Box
+
+    if (showSensitivityDialog) {
+        RemoteTrackpadSensitivityDialog(
+            sensitivity = touchpadSensitivity,
+            title = stringResource(R.string.rdp_cd_trackpad_sensitivity),
+            closeLabel = stringResource(R.string.rdp_action_close),
+            onSetSensitivity = { onSetTouchpadSensitivity?.invoke(it) },
+            onDismiss = { showSensitivityDialog = false },
+        )
+    }
+
     pendingMicPoint?.let { point ->
         AlertDialog(
             onDismissRequest = { pendingMicPoint = null },
